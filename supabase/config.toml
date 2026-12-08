@@ -1,0 +1,3 @@
+# Used by the Supabase CLI (`supabase functions deploy ai`). The function checks sign-in itself.
+[functions.ai]
+verify_jwt = false
