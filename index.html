@@ -702,6 +702,254 @@ html.no-fa .plogo .fai+.lfb,html.no-fa .ptile .fai+.lfb{display:block}
 .img-res{width:100%;max-height:62vh;object-fit:contain;border-radius:14px;background:var(--bg2,rgba(127,127,127,.08))}
 .img-prompt textarea{margin-top:8px;font-size:13px}
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap">
+<style>
+/* ===== Landing v3 · pastel film =====
+   VOICE friendly, calm, plain · IDEA a post being born, played back as you scroll
+   COLOUR milk + plum ink, one pastel per chapter · TYPE Bricolage Grotesque only (width axis animates once) */
+.lp{--milk:#F7F6FB;--ink:#23213A;--ink2:#5D5976;--line:#E3DFEF;--lilac:#C9B8F5;--sky:#BFDCFB;--peach:#FFC9B5;--butter:#FFEFA6;--mint:#BDEBD6;
+ --glow:0 40px 80px -40px rgba(66,46,140,.32),0 10px 24px -14px rgba(66,46,140,.18);
+ color-scheme:light;background:var(--milk);color:var(--ink);font-family:'Bricolage Grotesque',system-ui,sans-serif;font-optical-sizing:auto;
+ font-size:17px;line-height:1.55;letter-spacing:-.005em;min-height:100vh;overflow-x:clip}
+.lp *{box-sizing:border-box}
+.lp a{color:inherit}
+.lp :focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:12px}
+.lp .sp{flex:1}
+.lp .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* header */
+.lp-h{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:22px;padding:14px max(4vw,18px);background:color-mix(in srgb,var(--milk) 82%,transparent);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3)}
+.lp-logo{display:flex;align-items:center;gap:10px;font-weight:750;font-size:19px;text-decoration:none;letter-spacing:-.02em}
+.lp-mark{width:26px;height:26px;border-radius:9px;background:conic-gradient(from 210deg,var(--lilac),var(--sky),var(--mint),var(--butter),var(--peach),var(--lilac));box-shadow:inset 0 0 0 1.5px rgba(35,33,58,.12)}
+.lp-h nav{display:flex;gap:4px}
+.lp-h nav button,.lp-link{font:500 15px/1 inherit;font-family:inherit;color:var(--ink2);background:none;border:0;padding:10px 12px;border-radius:999px;cursor:pointer;text-decoration:none}
+.lp-h nav button:hover,.lp-link:hover{color:var(--ink);background:rgba(35,33,58,.05)}
+.lp-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;font:600 15px/1 'Bricolage Grotesque',system-ui;text-decoration:none;cursor:pointer;border:0;transition:transform .2s cubic-bezier(.2,.8,.2,1),background .2s,box-shadow .2s}
+.lp-btn.solid{background:var(--ink);color:#fff;box-shadow:0 10px 24px -12px rgba(35,33,58,.6)}
+.lp-btn.solid:hover{transform:translateY(-1px);box-shadow:0 14px 28px -12px rgba(35,33,58,.6)}
+.lp-btn.ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.lp-btn.ghost:hover{box-shadow:inset 0 0 0 1.5px var(--ink2)}
+.lp-btn.big{min-height:54px;padding:0 28px;font-size:17px}
+.lp-btn:active{transform:translateY(1px) scale(.98)}
+
+/* hero */
+.lp-hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(24px,5vw,72px);align-items:center;max-width:1240px;margin:0 auto;padding:clamp(40px,8vh,96px) max(4vw,18px) clamp(56px,10vh,120px)}
+.lp-h1{font-size:clamp(48px,8.2vw,120px);line-height:.92;font-weight:780;letter-spacing:-.045em;margin:0 0 26px;font-variation-settings:'wdth' 100,'opsz' 96;text-wrap:balance}
+.lp-h1 span{display:inline-block}
+.lp-lead{font-size:clamp(18px,1.5vw,21px);color:var(--ink2);max-width:34em;margin:0 0 30px}
+.lp-cta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:34px}
+.lp-pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lp-pick>span{font-size:15px;color:var(--ink2);margin-right:4px}
+.lp-pick button{font:500 15px/1 inherit;font-family:inherit;min-height:40px;padding:0 16px;border-radius:999px;border:0;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line);cursor:pointer;transition:background .25s,box-shadow .25s}
+.lp-pick button:hover{box-shadow:inset 0 0 0 1.5px var(--ink2)}
+.lp-pick button.on{background:var(--ink);color:#fff;box-shadow:none}
+.lp-hv{position:relative;display:grid;place-items:center;min-height:520px}
+.lp-hv::before{content:'';position:absolute;inset:6% 4%;border-radius:48% 52% 44% 56%/52% 46% 54% 48%;background:radial-gradient(circle at 30% 30%,var(--peach),transparent 60%),radial-gradient(circle at 70% 40%,var(--lilac),transparent 60%),radial-gradient(circle at 50% 80%,var(--mint),transparent 60%);filter:blur(30px);opacity:.75}
+.lp-phone{position:relative;width:min(330px,80vw);background:#fff;border-radius:34px;padding:14px 14px 18px;box-shadow:var(--glow),inset 0 0 0 1px rgba(35,33,58,.06)}
+.lp-ph{display:flex;align-items:center;gap:10px;padding:4px 4px 12px;font-size:14px}
+.lp-ph b{font-weight:650}
+.lp-hart{border-radius:20px;overflow:hidden;aspect-ratio:4/5}
+.lp-hart.swap svg{animation:lpSwap .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes lpSwap{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+.lp-art{display:block;width:100%;height:100%}
+.lp-cap{font-size:13.5px;line-height:1.45;color:var(--ink2);margin:12px 4px 0}
+.lp-orbit{position:absolute;inset:0;pointer-events:none}
+.lp-orbit span{position:absolute;display:grid;place-items:center;width:58px;height:58px;border-radius:20px;background:#fff;box-shadow:var(--glow)}
+.lp-orbit span:nth-child(1){left:2%;top:18%}.lp-orbit span:nth-child(2){right:0;top:8%}.lp-orbit span:nth-child(3){left:6%;bottom:12%}.lp-orbit span:nth-child(4){right:4%;bottom:20%}
+
+/* the one load moment: headline settles from condensed to full width */
+.lp:not(.ready) .lp-h1 span{opacity:0;transform:translateY(.25em);font-variation-settings:'wdth' 75,'opsz' 96}
+.lp.ready .lp-h1 span{transition:opacity .8s ease,transform 1s cubic-bezier(.2,.8,.2,1),font-variation-settings 1.4s cubic-bezier(.2,.8,.2,1)}
+.lp.ready .lp-h1 span:nth-child(2){transition-delay:.12s}
+.lp:not(.ready) .lp-phone{opacity:0;transform:translateY(30px) rotate(-2deg)}
+.lp.ready .lp-phone{transition:opacity .9s .25s ease,transform 1.2s .25s cubic-bezier(.2,.8,.2,1)}
+.lp:not(.ready) .lp-orbit span{opacity:0;transform:scale(.6)}
+.lp.ready .lp-orbit span{transition:opacity .6s ease,transform .8s cubic-bezier(.3,1.4,.5,1);transition-delay:calc(.5s + var(--k)*.08s)}
+
+/* the film */
+.lp-film{position:relative;height:600vh}
+.lp-stage{--bg:#EFE9FF;--p:0;position:sticky;top:0;height:100vh;height:100svh;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);grid-template-rows:1fr auto;gap:0 clamp(24px,4vw,64px);padding:clamp(70px,10vh,96px) max(5vw,20px) 22px;background:var(--bg);transition:background-color .7s ease;overflow:hidden}
+.lp-narr{position:relative;align-self:center;min-height:300px}
+.lp-say{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;opacity:0;transform:translateY(18px);transition:opacity .45s ease,transform .6s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.lp-say.on{opacity:1;transform:none;pointer-events:auto}
+.lp-step{font-size:15px;color:var(--ink2);margin:0 0 14px}
+.lp-say h2{font-size:clamp(34px,4.6vw,64px);line-height:.98;letter-spacing:-.04em;font-weight:760;margin:0 0 18px;text-wrap:balance}
+.lp-say p:last-child{font-size:clamp(17px,1.35vw,20px);color:var(--ink2);max-width:28em;margin:0}
+.lp-vis{position:relative;align-self:center;height:min(560px,62vh)}
+.lp-sc{position:absolute;inset:0;display:grid;place-items:center;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s .45s}
+.lp-sc.on{opacity:1;visibility:visible;transition:opacity .45s ease}
+.lp-typed.caret::after{content:'';display:inline-block;width:2px;height:1em;margin-left:2px;vertical-align:-2px;background:var(--ink);animation:lpBlink 1s steps(1) infinite}
+@keyframes lpBlink{50%{opacity:0}}
+/* 1 brief */
+.lp-form{width:min(460px,100%);background:#fff;border-radius:26px;padding:24px;box-shadow:var(--glow);display:grid;gap:16px;transform:translateY(calc((1 - min(1,var(--t)*4))*24px)) scale(calc(.97 + min(1,var(--t)*4)*.03))}
+.lp-f{display:flex;align-items:center;gap:12px;font-size:15px}
+.lp-f.col{flex-direction:column;align-items:flex-start;gap:8px}
+.lp-f>span{color:var(--ink2);min-width:96px;font-size:14px}
+.lp-f b{font-weight:650}
+.lp-f .what{font-size:16px;line-height:1.45;min-height:3em}
+.lp-chips{display:flex;flex-wrap:wrap;gap:6px}
+.lp-chips i{font-style:normal;font-size:14px;padding:7px 12px;border-radius:999px;background:var(--milk);box-shadow:inset 0 0 0 1.5px var(--line);transition:background .3s,color .3s,box-shadow .3s,transform .3s}
+.lp-chips i.sel{background:var(--ink);color:#fff;box-shadow:none;transform:scale(1.05)}
+.lp-meter{flex:1;height:8px;border-radius:9px;background:var(--milk);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.lp-meter i{display:block;height:100%;width:calc(clamp(0,(var(--t) - .66)*6,1)*45% + 22%);background:linear-gradient(90deg,var(--lilac),var(--sky));border-radius:9px}
+.lp-n{font-variant-numeric:tabular-nums;min-width:1ch}
+/* 2 write */
+.sc-write{align-content:center;gap:18px}
+.lp-idea{background:var(--ink);color:#fff;border-radius:999px;padding:12px 20px;font-size:15px;box-shadow:var(--glow);justify-self:center}
+.lp-idea b{font-weight:650}
+.lp-fan{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(620px,100%)}
+.lp-post{--e:clamp(0,(var(--t) - .2)*3.2,1);background:#fff;border-radius:22px;padding:16px;box-shadow:var(--glow);min-height:150px;
+ opacity:var(--e);transform:translate(calc((1 - var(--e))*(var(--k) - 1.5)*-30%),calc((1 - var(--e))*-40px)) scale(calc(.8 + var(--e)*.2)) rotate(calc((1 - var(--e))*(var(--k) - 1.5)*6deg))}
+.lp-post .lp-ph{padding:0 0 10px}
+.lp-post p{margin:0;font-size:14.5px;line-height:1.45}
+/* 3 draw */
+.lp-ig{width:min(360px,100%);background:#fff;border-radius:28px;padding:14px 14px 16px;box-shadow:var(--glow)}
+.lp-dots{margin-left:auto;color:var(--ink2);letter-spacing:1px}
+.lp-canvas{position:relative;aspect-ratio:4/5;border-radius:20px;overflow:hidden;background:#fff}
+.lp-art.paint{filter:blur(calc((1 - clamp(0,var(--t)*1.4,1))*14px)) saturate(calc(.4 + clamp(0,var(--t)*1.4,1)*.6))}
+.lp-art.paint .a1{transform-origin:292px 132px;transform:scale(clamp(0,var(--t)*3,1))}
+.lp-art.paint .a2{transform-origin:200px 500px;transform:scaleY(clamp(0,(var(--t) - .1)*3,1))}
+.lp-art.paint .a4,.lp-art.paint .a5,.lp-art.paint .a6{transform-origin:200px 430px;transform:translateY(calc((1 - clamp(0,(var(--t) - .25)*3,1))*60px));opacity:clamp(0,(var(--t) - .25)*3,1)}
+.lp-art.paint .a7{opacity:clamp(0,(var(--t) - .55)*4,1)}
+.lp-brush{position:absolute;inset:0;background:linear-gradient(100deg,transparent 0 40%,rgba(255,255,255,.9) 50%,transparent 60% 100%);transform:translateX(calc(-100% + clamp(0,var(--t)*1.3,1)*200%));pointer-events:none}
+.sc-draw .lp-cap{opacity:clamp(0,(var(--t) - .7)*4,1)}
+/* 4 approve */
+.lp-mail{width:min(440px,100%);background:#fff;border-radius:26px;padding:20px;box-shadow:var(--glow);transform:translateY(calc((1 - min(1,var(--t)*4))*40px))}
+.lp-mh{display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.lp-mh small{display:block;color:var(--ink2);font-size:14px}
+.lp-av{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--butter)}
+.lp-mail ul{list-style:none;margin:10px 0 14px;padding:0}
+.lp-mail li{display:flex;align-items:center;gap:12px;padding:10px 2px;font-size:15px}
+.lp-mail li small{margin-left:auto;color:var(--ink2);font-variant-numeric:tabular-nums}
+.lp-ok{width:22px;height:22px;flex:none}
+.lp-ok circle{fill:var(--mint);transform-origin:center;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.lp-ok path{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:16;stroke-dashoffset:16;transition:stroke-dashoffset .35s .1s ease}
+.lp-mail li.ok .lp-ok circle{transform:scale(1)}.lp-mail li.ok .lp-ok path{stroke-dashoffset:0}
+.lp-mb{display:flex;gap:10px;justify-content:flex-end}
+.lp-mb .lp-btn{cursor:default}
+.sc-approve.pressed .lp-press{transform:scale(.94);background:#3a3660}
+.lp-done{margin:12px 0 0;text-align:right;font-weight:600;opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s}
+.sc-approve.done .lp-done{opacity:1;transform:none}
+/* 5 publish */
+.lp-day{position:relative;width:min(440px,100%);background:#fff;border-radius:26px;padding:20px 20px 12px;box-shadow:var(--glow)}
+.lp-dh{display:flex;align-items:baseline;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.lp-dh small{color:var(--ink2)}
+.lp-day ol{list-style:none;margin:6px 0 0;padding:0}
+.lp-day li{display:flex;align-items:center;gap:12px;padding:12px 2px;font-size:15px;border-bottom:1px dashed var(--line)}
+.lp-day li:last-child{border-bottom:0}
+.lp-day time{width:48px;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.lp-day em{margin-left:auto;font-style:normal;font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--mint);opacity:0;transform:scale(.8);transition:opacity .3s,transform .35s cubic-bezier(.3,1.5,.5,1)}
+.lp-day li.ok em{opacity:1;transform:none}
+.lp-now{position:absolute;left:12px;right:12px;height:2px;background:var(--ink);border-radius:2px;top:calc(64px + clamp(0,var(--t),1)*(100% - 84px));opacity:.5}
+/* playhead */
+.lp-play{grid-column:1/-1;display:flex;align-items:center;gap:18px;padding-top:12px}
+.lp-pbtn{width:48px;height:48px;border-radius:50%;border:0;background:var(--ink);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none;box-shadow:0 10px 24px -12px rgba(35,33,58,.6)}
+.lp-pbtn svg{width:20px;height:20px;fill:currentColor}.lp-pbtn .pa{display:none}.lp-pbtn.on .pa{display:block}.lp-pbtn.on .pl{display:none}
+.lp-track{position:relative;flex:1;height:44px}
+.lp-track::before{content:'';position:absolute;left:0;right:0;top:9px;height:6px;border-radius:6px;background:rgba(35,33,58,.1)}
+.lp-fill{position:absolute;left:0;top:9px;height:6px;border-radius:6px;background:var(--ink);width:calc(var(--p)*100%)}
+.lp-tick{position:absolute;left:calc(var(--x)*100%);top:0;padding:24px 6px 2px 0;background:none;border:0;font:500 14px/1 'Bricolage Grotesque',system-ui;color:var(--ink2);cursor:pointer;white-space:nowrap}
+.lp-tick::before{content:'';position:absolute;left:0;top:7px;width:10px;height:10px;border-radius:50%;background:var(--milk);box-shadow:inset 0 0 0 2px rgba(35,33,58,.25);transition:background .3s,box-shadow .3s}
+.lp-tick.past::before,.lp-tick.on::before{background:var(--ink);box-shadow:none}
+.lp-tick.on{color:var(--ink);font-weight:650}
+.lp-tick:hover{color:var(--ink)}
+
+/* after the film */
+.lp-more,.lp-price,.lp-faq,.lp-end{max-width:1100px;margin:0 auto;padding:clamp(72px,12vh,140px) max(4vw,18px) 0}
+.lp-more h2,.lp-price h2,.lp-faq h2,.lp-end h2{font-size:clamp(32px,4vw,54px);line-height:1;letter-spacing:-.035em;font-weight:750;margin:0 0 36px;max-width:16em;text-wrap:balance}
+.lp-more dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 56px;margin:0}
+.lp-more dl>div{padding:22px 0;border-top:1.5px solid var(--line)}
+.lp-more dt{font-weight:650;font-size:19px;margin-bottom:6px}
+.lp-more dd{margin:0;color:var(--ink2);max-width:30em}
+.lp-tw{overflow-x:auto;border-radius:24px;background:#fff;box-shadow:var(--glow)}
+.lp-price table{width:100%;border-collapse:collapse;min-width:640px;font-variant-numeric:tabular-nums}
+.lp-price th,.lp-price td{padding:16px 18px;text-align:left;border-bottom:1px solid var(--line);font-size:15.5px}
+.lp-price thead th{vertical-align:bottom;font-weight:500}
+.lp-price thead th b{display:block;font-size:18px;font-weight:700;margin-bottom:6px}
+.lp-pr{font-size:26px;font-weight:750;letter-spacing:-.02em}.lp-pr small{font-size:14px;font-weight:500;color:var(--ink2)}
+.lp-soon{font-size:15px;font-weight:600;color:var(--ink2)}
+.lp-price tbody th{font-weight:500;color:var(--ink2)}
+.lp-price tbody tr:last-child>*{border-bottom:0}
+.lp-price thead th:nth-child(4),.lp-price tbody td:nth-child(4){background:color-mix(in srgb,var(--lilac) 22%,transparent)}
+.lp-note{color:var(--ink2);margin:18px 4px 0}
+.lp-faq details{border-top:1.5px solid var(--line)}
+.lp-faq details:last-of-type{border-bottom:1.5px solid var(--line)}
+.lp-faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:20px;padding:22px 0;font-size:clamp(18px,1.6vw,21px);font-weight:600}
+.lp-faq summary::-webkit-details-marker{display:none}
+.lp-faq summary::after{content:'';flex:none;width:22px;height:22px;margin-top:2px;background:linear-gradient(var(--ink),var(--ink)) center/14px 2px no-repeat,linear-gradient(var(--ink),var(--ink)) center/2px 14px no-repeat;transition:transform .3s}
+.lp-faq details[open] summary::after{transform:rotate(45deg)}
+.lp-faq details p{margin:0 0 22px;color:var(--ink2);max-width:40em}
+.lp-faq a{text-decoration:underline;text-underline-offset:3px}
+.lp-end{text-align:center;padding-bottom:clamp(72px,12vh,140px)}
+.lp-end h2{margin:0 auto 16px}
+.lp-end p{color:var(--ink2);margin:0 0 28px}
+.lp-f2{display:flex;gap:18px;flex-wrap:wrap;align-items:center;padding:28px max(4vw,18px);border-top:1.5px solid var(--line);font-size:14px;color:var(--ink2)}
+.lp-f2 a{text-decoration:none}.lp-f2 a:hover{color:var(--ink);text-decoration:underline}
+
+/* small screens */
+@media (max-width:900px){
+ .lp-h nav{display:none}
+ .lp-hero{grid-template-columns:1fr;padding-top:28px}
+ .lp-hv{min-height:440px}
+ .lp-stage{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;padding:66px 18px 14px}
+ .lp-narr{min-height:170px;align-self:end}
+ .lp-say h2{font-size:30px;margin-bottom:10px}
+ .lp-say p:last-child{font-size:15.5px}
+ .lp-step{margin-bottom:8px;font-size:13.5px}
+ .lp-vis{align-self:stretch;height:auto;min-height:0}
+ .lp-sc{place-items:center}
+ .lp-fan{gap:10px}.lp-post{min-height:0;padding:12px}.lp-post p{font-size:13px}
+ .lp-ig{width:min(300px,100%)}
+ .lp-more dl{grid-template-columns:1fr}
+ .lp-tick{font-size:12.5px}
+}
+@media (max-width:420px){.lp-h{gap:10px}.lp-link{display:none}.lp-ig{width:min(250px,100%)}.lp-fan .lp-post:nth-child(n+3){display:none}.lp-form{padding:18px;gap:12px}}
+
+/* reduced motion: the film becomes five still frames, one after another */
+@media (prefers-reduced-motion:reduce){
+ .lp-film{height:auto}
+ .lp-stage{position:relative;height:auto;display:flex;flex-direction:column;padding:64px max(5vw,20px)}
+ .lp-narr,.lp-vis{display:contents}
+ .lp-say[data-i="0"]{order:0}.lp-sc[data-i="0"]{order:1}
+ .lp-say[data-i="1"]{order:2}.lp-sc[data-i="1"]{order:3}
+ .lp-say[data-i="2"]{order:4}.lp-sc[data-i="2"]{order:5}
+ .lp-say[data-i="3"]{order:6}.lp-sc[data-i="3"]{order:7}
+ .lp-say[data-i="4"]{order:8}.lp-sc[data-i="4"]{order:9}
+
+ .lp-narr,.lp-vis{min-height:0;height:auto}
+ .lp-say,.lp-sc{position:relative;opacity:1;visibility:visible;transform:none;inset:auto}
+ .lp-say{margin:56px 0 20px}.lp-sc{margin-bottom:24px}
+ .lp-play{display:none}
+ .lp *{transition:none!important;animation:none!important}
+}
+</style>
+<style>
+/* sign-in / sign-up in the landing palette */
+.lp-authwrap{--milk:#F7F6FB;--ink:#23213A;--ink2:#5D5976;--line:#E3DFEF;--lilac:#C9B8F5;--sky:#BFDCFB;--peach:#FFC9B5;--butter:#FFEFA6;--mint:#BDEBD6;--glow:0 40px 80px -40px rgba(66,46,140,.32),0 10px 24px -14px rgba(66,46,140,.18);font-family:'Bricolage Grotesque',system-ui,sans-serif;color-scheme:light}
+.lp-authwrap .auth-l.lp-auth{background:radial-gradient(60% 50% at 20% 15%,#E9E1FF 0,transparent 70%),radial-gradient(60% 50% at 85% 40%,#FFE3D6 0,transparent 70%),radial-gradient(70% 50% at 40% 95%,#DDF4E8 0,transparent 70%),var(--milk);color:var(--ink);display:flex;flex-direction:column;justify-content:space-between;gap:28px;padding:clamp(28px,5vw,56px)}
+.lp-auth .lp-logo{display:flex;align-items:center;gap:10px;font-weight:750;font-size:19px;text-decoration:none;color:var(--ink);letter-spacing:-.02em}
+.lp-auth .lp-mark{width:26px;height:26px;border-radius:9px;background:conic-gradient(from 210deg,var(--lilac),var(--sky),var(--mint),var(--butter),var(--peach),var(--lilac));box-shadow:inset 0 0 0 1.5px rgba(35,33,58,.12)}
+.la-mid h1{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:clamp(36px,3.6vw,56px);line-height:.98;letter-spacing:-.04em;font-weight:760;margin:0 0 14px;max-width:11em;color:var(--ink)}
+.la-mid>p{color:var(--ink2);font-size:17px;max-width:28em;margin:0 0 28px}
+.la-post{width:min(300px,100%);background:#fff;border-radius:28px;padding:12px 12px 14px;box-shadow:var(--glow);transform:rotate(-2deg)}
+.la-post .lp-ph{display:flex;align-items:center;gap:10px;padding:2px 4px 10px;font-size:14px}
+.la-post .lp-hart{border-radius:18px;overflow:hidden;aspect-ratio:4/5}
+.la-post .lp-art{display:block;width:100%;height:100%}
+.la-pl{display:flex;align-items:center;gap:6px;padding:12px 4px 0;font-size:13.5px;color:var(--ink2)}
+.la-pl span:last-child{margin-left:6px}
+.la-foot{color:var(--ink2);font-size:14px;margin:0}
+.lp-authwrap .auth-r{background:var(--milk)!important;background-image:none!important}
+.lp-authwrap .auth-card{border-radius:28px;box-shadow:var(--glow);border:0;background:#fff;color:var(--ink)}
+.lp-authwrap .auth-card h2{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:750;letter-spacing:-.03em;font-size:32px;color:var(--ink)}
+.lp-authwrap .btn.acc{background:var(--ink)!important;color:#fff!important;box-shadow:0 10px 24px -12px rgba(35,33,58,.6)!important;border-radius:999px}
+.lp-authwrap .btn.acc:hover{filter:none;transform:translateY(-1px)}
+.lp-authwrap .btn.oauth{border-radius:999px}
+.lp-authwrap .in{border-radius:14px}
+.lp-authwrap .in:focus{outline:3px solid var(--lilac);outline-offset:1px}
+.lp-authwrap a{color:var(--ink)}
+.lp-authwrap .auth-card .orb{display:none}
+.lp-authwrap [data-a=theme]{display:none}
+</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>window.CLICKSAVER_CONFIG={supabaseUrl:'https://edszexhtytbklehuvpfl.supabase.co',supabaseKey:'sb_publishable_pSaLr2Y7nCjvkGo9Ub43Ow_s3bN9fPH'};</script>
 <script>
@@ -3082,6 +3330,171 @@ A.imgUse=async t=>{const S=IMGS();const b=cur.brand;if(!S.res)return;setBusy(t,t
   let attached=0;if(S.forPost&&location.hash==='#app-compose'){const p=cmpPost();/* one image for the whole post: Instagram, Facebook, LinkedIn and X all get it */for(const v of (p?.variants||[])){const pl=D.channels.find(c=>c.id===v.channel_id)?.platform;if(pl&&PLATFORMS[pl]&&PLATFORMS[pl].media===false)continue;v.media_ids=[...new Set([...(v.media_ids||[]),m.id])];if(!v.alt_text&&m.alt_text)v.alt_text=m.alt_text;attached++}if(attached)cmpPersist()}
   closeDlg();UI.img=null;render();toast(attached?`Image added to ${attached===1?'the post':'all '+attached+' platforms in this post'}`:'Image saved to the media library',attached?'You can also find it in the media library.':'Attach it to a post from the Brand media panel.')}
  catch(e){S.err=e.message;imgRender()}finally{setBusy(t,false)}};
+/* ================= Landing v3: pastel, one scroll-driven film ("a post is born") =================
+   Overrides pageLanding/landingMount from js7. Signed-out visitors see this at #/ (home). */
+const LP_BIZ={
+ cafe:{chip:'Café',name:'Juniper Café',what:'A neighbourhood café with slow mornings, oat flat whites and cardamom buns baked at 6am.',look:'Aesthetic',goal:'More visits',idea:'Cardamom buns are back',
+  img:{bg:'#FFE3D6',sun:'#FFC9B5',arch:'#F7D9C9',a:'#C98F6E',b:'#F2EAD8',word:'Fresh at 7'},
+  cap:{instagram:'Cardamom buns are back ☕ Baked at 6, usually gone by 10. Come early this weekend. #JuniperCafe #slowmornings',
+   facebook_page:'Good news for early risers: cardamom buns are back on the counter from Saturday. We bake one tray at 6am, so come by before they’re gone.',
+   x:'Cardamom buns are back. One tray, baked at 6am. First come, first served ☕',
+   linkedin_page:'Small batch, big demand: our cardamom buns return this Saturday. Limited daily runs keep quality high and mornings busy.'}},
+ salon:{chip:'Hair salon',name:'Willow Hair Studio',what:'A calm, two-chair studio known for warm colour work and long consultations.',look:'Minimal',goal:'More bookings',idea:'Autumn colour week',
+  img:{bg:'#F1E9FF',sun:'#D9C9FF',arch:'#E8DDFF',a:'#B0764F',b:'#FFE3CC',word:'Colour week'},
+  cap:{instagram:'Copper, honey and soft auburn 🍂 Autumn colour week starts Monday. Book through the link in our bio. #WillowHair #autumnhair',
+   facebook_page:'Autumn colour week starts Monday! Warm coppers and honey tones, plus a free gloss with every colour booking. Spaces go fast, so book early.',
+   x:'Autumn colour week starts Monday 🍂 Free gloss with every colour booking.',
+   linkedin_page:'This month our colourists focus on warm autumn tones. Seasonal weeks help us plan stock and give clients something to look forward to.'}},
+ shop:{chip:'Clothing shop',name:'Fern & Fable',what:'An independent clothing shop for easy, natural-fibre pieces that last.',look:'Aesthetic',goal:'More sales',idea:'The linen drop',
+  img:{bg:'#E2F4EA',sun:'#BDEBD6',arch:'#D3EEDF',a:'#7FA38C',b:'#F4EFE2',word:'New linen'},
+  cap:{instagram:'Our linen drop just landed 🌿 Breezy shirts and wide trousers in sage, oat and sky. In store and online. #FernAndFable',
+   facebook_page:'The new linen collection is here! Twelve pieces in sage, oat and sky, all made to layer. Pop in this week to try them on.',
+   x:'New linen just landed 🌿 Sage, oat and sky. In store and online now.',
+   linkedin_page:'Our new linen collection lands today: twelve pieces designed to layer through the season, in three soft colours.'}},
+ studio:{chip:'Pilates studio',name:'Northside Pilates',what:'A small reformer and mat studio with classes for complete beginners.',look:'Educational',goal:'More sign-ups',idea:'Saturday beginner class',
+  img:{bg:'#E2EEFF',sun:'#BFDCFB',arch:'#D4E6FD',a:'#6F8FC9',b:'#FFF1BF',word:'Start Saturday'},
+  cap:{instagram:'New to Pilates? Saturday 9am is for you 🧘 Small group, slow pace, mats provided. Link in bio. #NorthsidePilates',
+   facebook_page:'We’re starting a Saturday 9am beginner class! Small groups, a gentle pace and all equipment provided. Bring a friend and a water bottle.',
+   x:'Beginner Pilates, Saturdays 9am. Small group, mats provided 🧘',
+   linkedin_page:'We’re opening a Saturday beginner class to make Pilates easier to start. Small groups help new members build good habits from week one.'}}};
+const LP_CH=[
+ {k:'brief',l:'Brief',bg:'#EFE9FF',t:'Tell it about your business once.',d:'A few questions: what you do, the look you like, how often to post and what you want more of. That becomes the brief behind every post.'},
+ {k:'write',l:'Write',bg:'#E4F0FF',t:'It writes every post.',d:'One idea becomes four posts: an Instagram caption, a chatty Facebook update, a short X post and a LinkedIn post, each in the right voice and length.'},
+ {k:'draw',l:'Draw',bg:'#FFE9E1',t:'It makes the picture.',d:'Each post gets a fresh image in the style you picked, sized for the feed and shared across all four platforms.'},
+ {k:'approve',l:'Approve',bg:'#FFF5D3',t:'You approve in one tap.',d:'One email a day. Approve everything, ask for a rewrite with a note, or switch on full autopilot and skip this step.'},
+ {k:'publish',l:'Publish',bg:'#E1F5EA',t:'It posts on time.',d:'Each post goes out at a good hour for its platform, and tomorrow’s plan learns from what people liked today.'}];
+const LP_PL=[['instagram','Instagram','18:00'],['facebook_page','Facebook','12:30'],['x','X','9:00'],['linkedin_page','LinkedIn','10:30']];
+const LP={type:'cafe',playing:false};
+const lpB=()=>LP_BIZ[LP.type];
+
+/* the image every post shares: a small still life drawn in the business's colours */
+function lpArt(B,cls=''){const c=B.img;return `<svg class="lp-art ${cls}" viewBox="0 0 400 500" role="img" aria-label="Illustration for ${h(B.name)}: ${h(c.word)}">
+ <rect width="400" height="500" fill="${c.bg}" class="a0"/>
+ <circle cx="292" cy="132" r="74" fill="${c.sun}" class="a1"/>
+ <path d="M70 500V250a130 130 0 0 1 260 0v250z" fill="${c.arch}" class="a2"/>
+ <ellipse cx="200" cy="430" rx="150" ry="26" fill="${c.a}" opacity=".18" class="a3"/>
+ <path d="M140 420c-6-62 14-110 60-122 46 12 66 60 60 122z" fill="${c.a}" class="a4"/>
+ <circle cx="200" cy="300" r="34" fill="${c.b}" class="a5"/>
+ <path d="M262 420c0-34 18-58 44-64 8 30 0 52-20 64z" fill="${c.b}" class="a6"/>
+ <text x="36" y="86" class="a7" font-family="Bricolage Grotesque, system-ui, sans-serif" font-size="40" font-weight="700" fill="#23213A">${h(c.word)}</text>
+</svg>`}
+
+function lpFilm(){const B=lpB();
+ const typed=(s,a,b,cls='')=>`<span class="lp-typed ${cls}" data-full="${h(s)}" data-a="${a}" data-b="${b}">${h(s)}</span>`;
+ return `<section class="lp-film" id="lp-film" aria-label="How ClickSaver works, as a short scroll-through film">
+ <div class="lp-stage" id="lp-stage" data-ch="0">
+  <div class="lp-narr" aria-live="polite">${LP_CH.map((c,i)=>`<div class="lp-say" data-i="${i}"><p class="lp-step">Step ${i+1} of 5</p><h2>${c.t}</h2><p>${c.d}</p></div>`).join('')}</div>
+  <div class="lp-vis">
+   <div class="lp-sc sc-brief" data-i="0"><div class="lp-form">
+    <div class="lp-f"><span>Business</span><b data-biz-name>${h(B.name)}</b></div>
+    <div class="lp-f col"><span>What you do</span>${typed(B.what,0,.55,'what')}</div>
+    <div class="lp-f col"><span>Look</span><div class="lp-chips">${['Minimal','Funky','Aesthetic','Educational'].map(x=>`<i data-look="${x}">${x}</i>`).join('')}</div></div>
+    <div class="lp-f"><span>Posts a day</span><div class="lp-meter"><i></i></div><b class="lp-n">2</b></div>
+    <div class="lp-f col"><span>You want</span><div class="lp-chips"><i data-goal>${h(B.goal)}</i><i>Awareness</i><i>Reviews</i></div></div>
+   </div></div>
+   <div class="lp-sc sc-write" data-i="1"><div class="lp-idea">Today’s idea: <b>${typed(B.idea,0,.2)}</b></div>
+    <div class="lp-fan">${LP_PL.map(([p,l],i)=>`<div class="lp-post" style="--k:${i}"><div class="lp-ph">${platIcon(p,26)}<b>${l}</b></div><p>${typed(B.cap[p],.3+i*.1,.75+i*.06)}</p></div>`).join('')}</div></div>
+   <div class="lp-sc sc-draw" data-i="2"><div class="lp-ig"><div class="lp-ph">${platIcon('instagram',26)}<b data-biz-name>${h(B.name)}</b><span class="lp-dots">···</span></div>
+    <div class="lp-canvas">${lpArt(B,'paint')}<div class="lp-brush" aria-hidden="true"></div></div>
+    <p class="lp-cap">${h(B.cap.instagram)}</p></div></div>
+   <div class="lp-sc sc-approve" data-i="3"><div class="lp-mail"><div class="lp-mh"><span class="lp-av">CS</span><div><b>ClickSaver</b><small>4 posts ready for tomorrow</small></div></div>
+    <ul>${LP_PL.map(([p,l,t],i)=>`<li style="--k:${i}">${platIcon(p,22)}<span>${l}</span><small>${t}</small><svg class="lp-ok" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M7 12.5l3.2 3.2L17 9"/></svg></li>`).join('')}</ul>
+    <div class="lp-mb"><span class="lp-btn ghost">Rewrite</span><span class="lp-btn solid lp-press">Approve all</span></div><p class="lp-done">Approved. Nothing else to do.</p></div></div>
+   <div class="lp-sc sc-publish" data-i="4"><div class="lp-day"><div class="lp-dh"><b>The next day</b><small data-biz-name>${h(B.name)}</small></div>
+    <ol>${[...LP_PL].sort((a,b)=>a[2].localeCompare(b[2],undefined,{numeric:true})).map(([p,l,t],i)=>`<li style="--k:${i}"><time>${t}</time>${platIcon(p,24)}<span>${l}</span><em>Posted</em></li>`).join('')}</ol><div class="lp-now" aria-hidden="true"></div></div></div>
+  </div>
+  <div class="lp-play" role="group" aria-label="Film controls">
+   <button class="lp-pbtn" data-a="lpPlay" aria-label="Play the film"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pl" d="M8 5.5v13l11-6.5z"/><path class="pa" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+   <div class="lp-track"><i class="lp-fill"></i>${LP_CH.map((c,i)=>`<button class="lp-tick" data-a="lpChap" data-i="${i}" style="--x:${i/5}">${c.l}</button>`).join('')}</div>
+  </div>
+ </div></section>`}
+
+function pageLanding(){const plans=D.plans||[];try{sessionStorage.setItem('cs-intro','1')}catch(e){}
+ onMount(lpMount);const B=lpB();
+ const price=p=>p.price!=null?`$${Number(p.price).toLocaleString()}<small>/mo</small>`:(p.id==='trial'?'Free<small> for 14 days</small>':'<span class="lp-soon">Price soon</span>');
+ const lim=(p,k,f=x=>x)=>p.limits&&p.limits[k]!=null?f(p.limits[k]):'—';
+ const rows=[['Brands',p=>lim(p,'brands')],['Social accounts',p=>lim(p,'channels')],['Posts a month',p=>lim(p,'posts',x=>x.toLocaleString())],['AI writing credits',p=>lim(p,'ai',x=>x.toLocaleString())],['AI images',p=>lim(p,'images',x=>x.toLocaleString())],['Team seats',p=>lim(p,'seats')],['White-label reports',p=>p.limits?.white_label?'Yes':'No']];
+ return `<div class="lp">
+ <header class="lp-h"><a class="lp-logo" href="#" aria-label="ClickSaver home"><span class="lp-mark" aria-hidden="true"></span>ClickSaver</a>
+  <nav aria-label="Sections"><button data-a="lpGo" data-k="lp-film">How it works</button><button data-a="lpGo" data-k="lp-price">Pricing</button><button data-a="lpGo" data-k="lp-faq">Questions</button></nav>
+  <span class="sp"></span><a class="lp-link" href="#login">Sign in</a><a class="lp-btn solid" href="#signup">Start free trial</a></header>
+ <main id="main">
+ <section class="lp-hero">
+  <div class="lp-hl"><h1 class="lp-h1"><span>Social media</span> <span>that runs itself.</span></h1>
+   <p class="lp-lead">ClickSaver plans, writes, illustrates and publishes your posts on Instagram, Facebook, X and LinkedIn. You approve them in one tap, or let it run on autopilot.</p>
+   <div class="lp-cta"><a class="lp-btn solid big" href="#signup">Start free trial</a><button class="lp-btn ghost big" data-a="lpWatch">Watch it work</button></div>
+   <div class="lp-pick" role="radiogroup" aria-label="See it for a business like yours"><span>See it for</span>${Object.entries(LP_BIZ).map(([k,b])=>`<button role="radio" aria-checked="${k===LP.type}" class="${k===LP.type?'on':''}" data-a="lpType" data-t="${k}">${b.chip}</button>`).join('')}</div>
+  </div>
+  <div class="lp-hv" aria-hidden="true"><div class="lp-phone"><div class="lp-ph">${platIcon('instagram',24)}<b data-biz-name>${h(B.name)}</b></div><div class="lp-hart">${lpArt(B)}</div><p class="lp-cap" data-hero-cap>${h(B.cap.instagram)}</p></div>
+   <div class="lp-orbit">${LP_PL.map(([p],i)=>`<span style="--k:${i}">${platIcon(p,40)}</span>`).join('')}</div></div>
+ </section>
+ ${lpFilm()}
+ <section class="lp-more"><h2>Everything else you’d expect, in one place.</h2>
+  <dl>${[['Content calendar','Drag posts between days and see every platform at a glance.'],['Media library','Your photos and every AI image, tagged and ready to reuse.'],['Team and client approvals','Invite your team or clients to review before anything goes out.'],['Results','See what people liked, in plain words, with a weekly summary.'],['Brand brief','Change your style or goals any time; tomorrow’s posts follow.'],['Post something different','Tell it about today’s special or news, and it works it into the plan.']].map(([t,d])=>`<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl></section>
+ <section class="lp-price" id="lp-price"><h2>Start free. Upgrade when it’s working for you.</h2>
+  <div class="lp-tw"><table><caption class="sr">Plans and what each includes</caption><thead><tr><th scope="col"><span class="sr">Feature</span></th>${plans.map(p=>`<th scope="col"><b>${h(p.name)}</b><span class="lp-pr">${price(p)}</span></th>`).join('')}</tr></thead>
+   <tbody>${rows.map(([l,f])=>`<tr><th scope="row">${l}</th>${plans.map(p=>`<td>${f(p)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <p class="lp-note">Every account starts on the free trial. No card needed.</p></section>
+ <section class="lp-faq" id="lp-faq"><h2>Questions people ask</h2>
+  ${[['Do I need to be on social media every day?','No. Answer the set-up questions once. ClickSaver plans and writes each day’s posts and, if you choose autopilot, publishes them without you.'],
+   ['Which platforms does it post to?','Instagram, Facebook, X and LinkedIn. Instagram needs a Business or Creator account, which is free to switch to in the Instagram app.'],
+   ['Will the posts sound like my business?','Every post is written from your brief: what you do, the look you picked and your goals. It also learns from posts you approve, edit or reject.'],
+   ['Can I check posts before they go out?','Yes. By default you get one email a day with the next posts. Approve them all, ask for a rewrite with a note, or edit them yourself.'],
+   ['Where do the images come from?','Each post gets a new image drawn by AI in your chosen style. You can also use your own photos from the media library.'],
+   ['What happens to my data?','Your posts and account details stay private to your workspace. You can export or delete everything at any time. See the <a href="#privacy">Privacy Policy</a>.']]
+   .map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</section>
+ <section class="lp-end"><h2>Hand over your socials today.</h2><p>Set up takes about five minutes. Your first posts are ready tomorrow morning.</p><a class="lp-btn solid big" href="#signup">Start free trial</a></section>
+ </main>
+ <footer class="lp-f2"><span>© ${new Date().getFullYear()} ClickSaver</span><span class="sp"></span><a href="#terms">Terms</a><a href="#privacy">Privacy</a><a href="#data-deletion">Data deletion</a><a href="#support">Support</a></footer>
+ </div>`}
+
+/* ---------- motion: the film follows the scroll; nothing moves on its own except when Play is pressed ---------- */
+function lpMount(){let film=$('#lp-film'),stage=$('#lp-stage');if(!film)return;
+ const reduce=REDUCED();let raf=0,last=-1;
+ const typeSet=(root,t)=>root.querySelectorAll('.lp-typed').forEach(el=>{const a=+el.dataset.a,b=+el.dataset.b,full=el.dataset.full;const k=Math.max(0,Math.min(1,(t-a)/(b-a)));const n=Math.round(full.length*k);if(el._n!==n){el._n=n;el.textContent=full.slice(0,n);el.classList.toggle('caret',k>0&&k<1)}});
+ const frame=()=>{raf=0;film=$('#lp-film');stage=$('#lp-stage');if(!film||!stage)return;const r=film.getBoundingClientRect();const span=r.height-innerHeight;const p=reduce?1:Math.max(0,Math.min(1,-r.top/(span||1)));
+  if(Math.abs(p-last)<.0004)return;last=p;
+  const pos=p*LP_CH.length;const ch=Math.min(LP_CH.length-1,Math.floor(pos));const t=reduce?1:Math.min(1,(pos-ch)*1.18);
+  stage.dataset.ch=ch;stage.style.setProperty('--p',p.toFixed(4));stage.style.setProperty('--bg',LP_CH[ch].bg);
+  $$('.lp-say',stage).forEach(s=>s.classList.toggle('on',+s.dataset.i===ch));
+  $$('.lp-tick',stage).forEach(b=>{const i=+b.dataset.i;b.classList.toggle('on',i===ch);b.classList.toggle('past',i<ch);b.setAttribute('aria-current',i===ch?'step':'false')});
+  $$('.lp-sc',stage).forEach(s=>{const i=+s.dataset.i;const on=reduce||i===ch;s.classList.toggle('on',on);if(on){const tt=reduce?1:t;s.style.setProperty('--t',tt.toFixed(4));typeSet(s,tt);
+   if(i===0){$$('[data-look]',s).forEach(x=>x.classList.toggle('sel',tt>.62&&x.dataset.look===lpB().look));$('.lp-n',s).textContent=tt>.78?'2':'1';$('[data-goal]',s).classList.toggle('sel',tt>.9)}
+   if(i===3){s.classList.toggle('pressed',tt>.5);s.classList.toggle('done',tt>.82);$$('li',s).forEach((li,k)=>li.classList.toggle('ok',tt>.56+k*.06))}
+   if(i===4){$$('li',s).forEach((li,k)=>li.classList.toggle('ok',tt>.18+k*.2))}}});};
+ const onScroll=()=>{if(!raf)raf=requestAnimationFrame(frame)};
+ addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);
+ const stop=()=>lpStop();addEventListener('wheel',stop,{passive:true});addEventListener('touchstart',stop,{passive:true});addEventListener('keydown',stop);
+ onCleanup(()=>{removeEventListener('scroll',onScroll);removeEventListener('resize',onScroll);removeEventListener('wheel',stop);removeEventListener('touchstart',stop);removeEventListener('keydown',stop);lpStop();if(raf)cancelAnimationFrame(raf)});
+ LP.frame=()=>{last=-1;frame()};frame();
+ requestAnimationFrame(()=>$('.lp')?.classList.add('ready'))}
+
+const lpFilmTop=()=>{const f=$('#lp-film');return f?f.getBoundingClientRect().top+scrollY:0};
+const lpChapterY=i=>{const f=$('#lp-film');const span=f.offsetHeight-innerHeight;return lpFilmTop()+span*((i+.02)/LP_CH.length)};
+function lpStop(){if(!LP.playing)return;LP.playing=false;cancelAnimationFrame(LP.pr);$('.lp-pbtn')?.classList.remove('on');$('.lp-pbtn')?.setAttribute('aria-label','Play the film')}
+function lpPlay(){const f=$('#lp-film');if(!f||REDUCED())return;LP.playing=true;$('.lp-pbtn')?.classList.add('on');$('.lp-pbtn')?.setAttribute('aria-label','Pause the film');
+ const end=lpFilmTop()+f.offsetHeight-innerHeight;if(scrollY>=end-4||scrollY<lpFilmTop()-4)scrollTo({top:lpFilmTop(),behavior:'instant'});
+ const speed=(f.offsetHeight-innerHeight)/(LP_CH.length*5.5);let prev=performance.now();
+ const step=now=>{if(!LP.playing)return;const dt=Math.min(.05,(now-prev)/1000);prev=now;const y=Math.min(end,scrollY+speed*dt);scrollTo(0,y);if(y>=end-1){lpStop();return}LP.pr=requestAnimationFrame(step)};
+ LP.pr=requestAnimationFrame(step)}
+A.lpPlay=()=>LP.playing?lpStop():lpPlay();
+A.lpChap=t=>{lpStop();scrollTo({top:lpChapterY(+t.dataset.i),behavior:REDUCED()?'auto':'smooth'})};
+A.lpGo=t=>{lpStop();document.getElementById(t.dataset.k)?.scrollIntoView({behavior:REDUCED()?'auto':'smooth'})};
+A.lpWatch=()=>{lpStop();if(REDUCED()){document.getElementById('lp-film')?.scrollIntoView();return}scrollTo({top:lpFilmTop(),behavior:'smooth'});setTimeout(lpPlay,700)};
+A.lpType=t=>{if(LP.type===t.dataset.t)return;LP.type=t.dataset.t;const y=scrollY;const old=$('#lp-film');const B=lpB();
+ $$('.lp-pick button').forEach(b=>{const on=b.dataset.t===LP.type;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});
+ const tmp=document.createElement('div');tmp.innerHTML=lpFilm();old.replaceWith(tmp.firstElementChild);
+ $$('[data-biz-name]').forEach(e=>e.textContent=B.name);const hc=$('[data-hero-cap]');if(hc)hc.textContent=B.cap.instagram;
+ const ha=$('.lp-hart');if(ha){ha.innerHTML=lpArt(B);ha.classList.remove('swap');void ha.offsetWidth;ha.classList.add('swap')}
+ scrollTo(0,y);LP.frame?.()};
+
+/* ---------- sign-in / sign-up: same pastel world as the landing page ---------- */
+{const pa=pageAuth;pageAuth=mode=>{const s=pa(mode);const a=s.indexOf('<aside class="auth-l v2">');if(a<0)return s;const b=s.indexOf('</aside>',a)+8;const B=LP_BIZ.cafe;const up=mode==='up';
+ const aside=`<aside class="auth-l lp-auth"><a class="lp-logo" href="#" aria-label="ClickSaver home"><span class="lp-mark" aria-hidden="true"></span>ClickSaver</a>
+ <div class="la-mid"><h1>${up?'Your socials, handled from tomorrow.':'Good to see you again.'}</h1><p>${up?'Answer a few questions about your business. Your first posts are ready to approve by morning.':'Your posts, calendar and results are waiting in your workspace.'}</p>
+ <div class="la-post" aria-hidden="true"><div class="lp-ph">${platIcon('instagram',24)}<b>${h(B.name)}</b></div><div class="lp-hart">${lpArt(B)}</div><div class="la-pl">${LP_PL.map(([p])=>platIcon(p,26)).join('')}<span>Posted to all four</span></div></div></div>
+ <p class="la-foot">Plans, writes, draws and posts. You approve.</p></aside>`;
+ return s.slice(0,a).replace('<div class="auth">','<div class="auth lp-authwrap">')+aside+s.slice(b)}}
 /* ================= Boot ================= */
 load();
 recomputeAll();
