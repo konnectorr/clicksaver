@@ -978,6 +978,73 @@ html.no-fa .plogo .fai+.lfb,html.no-fa .ptile .fai+.lfb{display:block}
 @media (max-width:900px){.lp-authwrap .auth-r{padding-top:76px!important}}
 @media (max-width:480px){.lp-authwrap .auth-card{padding:26px 20px!important}.lp-authwrap .auth-card h2{font-size:28px}}
 </style>
+<style>
+/* ===== Pip, the mascot ===== */
+.pip{display:block;overflow:visible;--ex:0px;--ey:0px}
+.pip .pip-pu{transform:translate(var(--ex),var(--ey));transition:transform .18s ease-out}
+.pip .pip-eo{transform-box:fill-box;transform-origin:center;animation:pipBlink 5.5s infinite}
+@keyframes pipBlink{0%,93%,100%{transform:scaleY(1)}95.5%{transform:scaleY(.08)}}
+.pip .pip-ec,.pip .pip-mo,.pip .pip-brush{display:none}
+.pip[data-m=happy] .pip-eo,.pip[data-m=party] .pip-eo{display:none}
+.pip[data-m=happy] .pip-ec,.pip[data-m=party] .pip-ec{display:inline}
+.pip[data-m=party] .pip-m,.pip[data-m=think] .pip-m{display:none}
+.pip[data-m=party] .pip-mo{display:inline}
+.pip[data-m=think] .pip-mo{display:inline;transform-box:fill-box;transform-origin:center;transform:scale(.55)}
+.pip[data-m=think] .pip-pu{transform:translate(2px,-4px)}
+.pip[data-m=think] .pip-spark{transform-box:fill-box;transform-origin:center;animation:pipSpark 1s ease-in-out infinite}
+@keyframes pipSpark{50%{transform:scale(1.35) rotate(45deg)}}
+.pip[data-m=paint] .pip-brush{display:inline;transform-box:fill-box;transform-origin:0 100%;animation:pipPaint .9s ease-in-out infinite alternate}
+@keyframes pipPaint{from{transform:rotate(-8deg)}to{transform:rotate(10deg)}}
+.pip[data-m=wait] .pip-pu{transform:translate(3px,2px)}
+.pip[data-m=party] .pip-all{transform-box:fill-box;transform-origin:50% 100%;animation:pipHop .55s ease-in-out infinite alternate}
+@keyframes pipHop{to{transform:translateY(-7px) rotate(3deg)}}
+.pip.pip-jump .pip-all{transform-box:fill-box;transform-origin:50% 100%;animation:pipJump .55s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pipJump{0%{transform:scale(1.08,.9)}40%{transform:translateY(-16px) scale(.95,1.06)}100%{transform:none}}
+
+/* logo: Pip + wordmark */
+.lp-logo .pip-logo,.pip-logo-a .pip-logo{width:30px;height:32px;flex:none}
+.lp-logo span{font-weight:760;letter-spacing:-.03em}
+.pip-logo-a{display:inline-flex!important;align-items:center;gap:9px;font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:760;font-size:20px;letter-spacing:-.03em;text-decoration:none;color:inherit}
+.pip-logo-a .pip-logo{width:28px;height:30px}
+.lp-logo:hover .pip-logo .pip-all{animation:pipJump .55s cubic-bezier(.3,1.6,.5,1)}
+
+/* speech bubbles */
+.lp-bub{position:relative;display:inline-block;background:#fff;color:#23213A;font:600 14px/1.3 'Bricolage Grotesque',system-ui;padding:9px 13px;border-radius:16px;box-shadow:0 12px 26px -14px rgba(66,46,140,.45),inset 0 0 0 1.5px #E3DFEF;white-space:nowrap}
+.lp-bub::after{content:'';position:absolute;bottom:-7px;left:24px;width:14px;height:14px;background:#fff;transform:rotate(45deg);box-shadow:1.5px 1.5px 0 #E3DFEF;border-radius:0 0 4px 0}
+
+/* hero Pip: peeks out beside the phone */
+.lp-hpip{position:absolute;left:-17%;bottom:4%;z-index:3;display:flex;flex-direction:column;align-items:flex-start;gap:10px;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lp-hpip .pip{width:118px;height:126px}
+.lp-hpip:hover .pip .pip-all{transform:rotate(-4deg);transition:transform .2s}
+.lp-hpip:focus-visible{outline:3px solid #23213A;outline-offset:6px;border-radius:24px}
+.lp:not(.ready) .lp-hpip{opacity:0;transform:translateY(30px) scale(.8)}
+.lp.ready .lp-hpip{transition:opacity .6s .8s,transform .9s .8s cubic-bezier(.3,1.5,.5,1)}
+.lp-heart{position:fixed;z-index:60;pointer-events:none;color:#FF8FA3;font-size:30px;line-height:1;text-shadow:0 4px 10px rgba(255,120,150,.35)}
+
+/* film guide + unlocks */
+.lp-guide{position:absolute;left:max(5vw,20px);bottom:96px;display:flex;align-items:flex-end;gap:12px;flex-direction:row-reverse;justify-content:flex-end;pointer-events:none}
+.lp-guide .pip{width:96px;height:103px}
+.lp-guide .lp-bub{margin-bottom:46px}
+.lp-guide .lp-bub::after{left:-6px;bottom:14px;box-shadow:-1.5px 1.5px 0 #E3DFEF;border-radius:0 0 0 4px}
+.lp-xp{width:auto!important;min-width:0!important;max-width:max-content;position:absolute;right:max(5vw,20px);top:clamp(84px,12vh,110px);z-index:4;font:700 15px/1 'Bricolage Grotesque',system-ui;background:#fff;color:#23213A;padding:10px 12px;border-radius:999px;box-shadow:inset 0 0 0 1.5px #E3DFEF;font-variant-numeric:tabular-nums}
+.lp-xp span{color:#E7A93C}
+.lp-xp.pop{animation:lpPop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes lpPop{40%{transform:scale(1.25)}}
+.lp-unlock{position:absolute;left:50%;top:clamp(84px,12vh,110px);transform:translate(-50%,-14px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:12px;background:#23213A;color:#fff;font:650 15px/1.2 'Bricolage Grotesque',system-ui;padding:10px 12px 10px 18px;border-radius:999px;box-shadow:0 16px 30px -14px rgba(35,33,58,.6);transition:opacity .3s,transform .45s cubic-bezier(.3,1.5,.5,1);z-index:5;white-space:nowrap}
+.lp-unlock.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.lp-unlock .lp-btn.solid{background:#fff;color:#23213A;min-height:38px;padding:0 14px;font-size:14px;box-shadow:none}
+.lp-unlock:not(:has(.lp-btn)){padding-right:18px}
+.lp-conf{position:fixed;z-index:70;width:9px;height:14px;border-radius:2px;pointer-events:none}
+
+@media (max-width:900px){
+ .lp-hpip{left:0;bottom:-4%}.lp-hpip .pip{width:84px;height:90px}.lp-hpip .lp-bub{font-size:13px}
+ .lp-guide{display:none}
+ .lp-unlock{top:auto;bottom:128px;font-size:13.5px}
+ .lp-hpip{left:-2%}
+}
+@media (max-width:600px){.lp-xp{padding:8px 10px;font-size:13px;top:auto;bottom:86px}.lp-unlock{max-width:92vw;white-space:normal}}
+@media (prefers-reduced-motion:reduce){.pip *{animation:none!important}.lp-guide,.lp-unlock,.lp-xp{display:none}}
+</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>window.CLICKSAVER_CONFIG={supabaseUrl:'https://edszexhtytbklehuvpfl.supabase.co',supabaseKey:'sb_publishable_pSaLr2Y7nCjvkGo9Ub43Ow_s3bN9fPH'};</script>
 <script>
@@ -2621,7 +2688,7 @@ function glyph(k,g){const id='tg'+(gid++);const F=`url(#${id})`;const D='#07070b
 const tileHTML=(t,i,extra='')=>{const m=extra.match(/style="([^"]*)"/);const st=(m?m[1]+';':'')+'--glow:'+t.glow;if(m)extra=extra.replace(m[0],'');return tileInner(t,i,extra,st)};
 const tileInner=(t,i,extra,st)=>t.p?`<div class="tile ptile" data-tile="${i}" style="${st}" ${extra} role="img" aria-label="${h(PLATFORMS[t.p].label)}">${logoMark(t.p,92).replace('<i class="','<i style="color:'+(t.col||'#fff')+'" class="'+(t.cls||'')+' ')}</div>`:`<div class="tile" data-tile="${i}" style="${st}" ${extra}>${glyph(t.k,t.g)}</div>`;
 const orbHTML=(cls='')=>`<span class="orb ${cls}" aria-hidden="true"><span class="eyes"><i></i><i></i></span></span>`;
-const logo2=()=>`<a class="logo" href="#" aria-label="ClickSaver home">cl<span class="i orbdot">ı${orbHTML()}</span>cksaver</a>`;
+let logo2=()=>`<a class="logo" href="#" aria-label="ClickSaver home">cl<span class="i orbdot">ı${orbHTML()}</span>cksaver</a>`;
 
 /* ---------- confetti + sound ---------- */
 const FX={parts:[],cv:null,raf:0,
@@ -3518,11 +3585,70 @@ A.lpType=t=>{if(LP.type===t.dataset.t)return;LP.type=t.dataset.t;const y=scrollY
 
 /* ---------- sign-in / sign-up: same pastel world as the landing page ---------- */
 {const pa=pageAuth;pageAuth=mode=>{const s=pa(mode);const a=s.indexOf('<aside class="auth-l v2">');if(a<0)return s;const b=s.indexOf('</aside>',a)+8;const B=LP_BIZ.cafe;const up=mode==='up';
- const aside=`<aside class="auth-l lp-auth"><a class="lp-logo" href="#" aria-label="ClickSaver home"><span class="lp-mark" aria-hidden="true"></span>ClickSaver</a>
+ const aside=`<aside class="auth-l lp-auth"><a class="lp-logo" href="#" aria-label="ClickSaver home">${pipSVG('pip-logo')}<span>clicksaver</span></a>
  <div class="la-mid"><h1>${up?'Your socials, handled from tomorrow.':'Good to see you again.'}</h1><p>${up?'Answer a few questions about your business. Your first posts are ready to approve by morning.':'Your posts, calendar and results are waiting in your workspace.'}</p>
  <div class="la-post" aria-hidden="true"><div class="lp-ph">${platIcon('instagram',24)}<b>${h(B.name)}</b></div><div class="lp-hart">${lpArt(B)}</div><div class="la-pl">${LP_PL.map(([p])=>platIcon(p,26)).join('')}<span>Posted to all four</span></div></div></div>
  <p class="la-foot">Plans, writes, draws and posts. You approve.</p></aside>`;
  return s.slice(0,a).replace('<div class="auth">','<div class="auth lp-authwrap">')+aside+s.slice(b)}}
+
+/* ================= Pip: ClickSaver's mascot (original character) =================
+   A lilac squircle with an AI spark on its antenna. Moods: data-m = idle | think | paint | wait | happy | party */
+let pipN=0;
+function pipSVG(cls='',label=''){const n=++pipN;const a=label?`role="img" aria-label="${h(label)}"`:'aria-hidden="true"';
+ return `<svg class="pip ${cls}" viewBox="0 0 124 132" ${a} data-m="idle">
+ <defs><linearGradient id="pipg${n}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#DCD0FF"/><stop offset=".55" stop-color="#C5B3F8"/><stop offset="1" stop-color="#A8C9FB"/></linearGradient>
+ <radialGradient id="piph${n}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+ <ellipse class="pip-sh" cx="62" cy="127" rx="44" ry="5" fill="#23213A" opacity=".12"/>
+ <g class="pip-all">
+ <g class="pip-ant"><path d="M62 24V10" stroke="#23213A" stroke-width="3.6" stroke-linecap="round"/><path class="pip-spark" d="M62 1l3.2 5.6 5.6 3.2-5.6 3.2L62 18.6l-3.2-5.6-5.6-3.2 5.6-3.2z" fill="#FFC9B5" stroke="#23213A" stroke-width="2.4" stroke-linejoin="round"/></g>
+ <g class="pip-feet"><ellipse cx="42" cy="121" rx="13" ry="7.5" fill="#23213A"/><ellipse cx="82" cy="121" rx="13" ry="7.5" fill="#23213A"/></g>
+ <rect x="12" y="24" width="100" height="94" rx="42" fill="url(#pipg${n})" stroke="#23213A" stroke-width="3.6"/>
+ <ellipse cx="44" cy="44" rx="22" ry="11" fill="url(#piph${n})"/>
+ <circle cx="31" cy="86" r="8.5" fill="#FFB4A2" opacity=".75"/><circle cx="93" cy="86" r="8.5" fill="#FFB4A2" opacity=".75"/>
+ <g class="pip-eo"><ellipse cx="45" cy="69" rx="9.5" ry="11.5" fill="#23213A"/><ellipse cx="79" cy="69" rx="9.5" ry="11.5" fill="#23213A"/><g class="pip-pu"><circle cx="48" cy="64.5" r="3.6" fill="#fff"/><circle cx="82" cy="64.5" r="3.6" fill="#fff"/></g></g>
+ <path class="pip-ec" d="M35 71q10-11 20 0M69 71q10-11 20 0" fill="none" stroke="#23213A" stroke-width="4.2" stroke-linecap="round"/>
+ <path class="pip-m" d="M54 89q8 8 16 0" fill="none" stroke="#23213A" stroke-width="3.6" stroke-linecap="round"/>
+ <path class="pip-mo" d="M54 88q8 13 16 0z" fill="#23213A"/>
+ <g class="pip-brush"><path d="M100 104l17-34" stroke="#C98F6E" stroke-width="5.5" stroke-linecap="round"/><path d="M114 66l7-11 2 13z" fill="#FFC9B5" stroke="#23213A" stroke-width="2.2" stroke-linejoin="round"/></g>
+ </g></svg>`}
+
+/* new logo everywhere (landing, auth, legal pages and the app) */
+logo2=()=>`<a class="logo pip-logo-a" href="#" aria-label="ClickSaver home">${pipSVG('pip-logo')}<span>clicksaver</span></a>`;
+{const fav=`data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 132"><rect x="12" y="24" width="100" height="94" rx="42" fill="#C5B3F8" stroke="#23213A" stroke-width="6"/><path d="M62 24V8" stroke="#23213A" stroke-width="6" stroke-linecap="round"/><circle cx="62" cy="8" r="7" fill="#FFC9B5" stroke="#23213A" stroke-width="4"/><ellipse cx="45" cy="69" rx="11" ry="13" fill="#23213A"/><ellipse cx="79" cy="69" rx="11" ry="13" fill="#23213A"/><path d="M52 90q10 10 20 0" fill="none" stroke="#23213A" stroke-width="6" stroke-linecap="round"/></svg>`)}`;
+ let l=document.querySelector('link[rel=icon]');if(!l){l=document.createElement('link');l.rel='icon';document.head.appendChild(l)}l.href=fav}
+
+/* Pip in the hero: eyes follow the cursor, tap for a jump and a heart */
+const PIP_SAYS=['Tell me about your business!','Writing four posts…','Painting your picture!','Tap approve. That’s it!','Posted! See you tomorrow.'];
+const PIP_MOOD=['idle','think','paint','wait','party'];
+LP.likes=0;LP.unlocked=new Set();
+function pipLook(e){const W=innerWidth,H=innerHeight;$$('.pip.look').forEach(p=>{const r=p.getBoundingClientRect();const dx=Math.max(-1,Math.min(1,(e.clientX-(r.left+r.width/2))/(W/2))),dy=Math.max(-1,Math.min(1,(e.clientY-(r.top+r.height/2))/(H/2)));p.style.setProperty('--ex',(dx*3.4).toFixed(2)+'px');p.style.setProperty('--ey',(dy*3).toFixed(2)+'px')})}
+A.pipPoke=t=>{const p=t.querySelector('.pip');const bub=$('.lp-hpip .lp-bub');LP.likes++;p.dataset.m='happy';p.classList.remove('pip-jump');void p.getBoundingClientRect();p.classList.add('pip-jump');
+ const lines=['Hi! I’m Pip.','Hehe, that tickles!','I write, I draw, I post.',`That’s ${LP.likes} likes. Nice!`,'Want me on your team?'];if(bub)bub.textContent=lines[Math.min(LP.likes-1,lines.length-1)];
+ if(!REDUCED()){const r=t.getBoundingClientRect();lpHeart(r.left+r.width/2,r.top+10)}clearTimeout(LP.pt);LP.pt=setTimeout(()=>{p.dataset.m='idle'},1400)};
+function lpHeart(x,y){const s=document.createElement('span');s.className='lp-heart';s.textContent='♥';s.style.left=x+'px';s.style.top=y+'px';document.body.appendChild(s);s.animate([{transform:'translate(-50%,0) scale(.6)',opacity:0},{transform:'translate(-50%,-30px) scale(1.2)',opacity:1,offset:.3},{transform:'translate(-50%,-80px) scale(1)',opacity:0}],{duration:900,easing:'cubic-bezier(.2,.8,.2,1)'}).onfinish=()=>s.remove()}
+function lpConfetti(){if(REDUCED())return;const cols=['#C9B8F5','#BFDCFB','#FFC9B5','#FFEFA6','#BDEBD6','#23213A'];for(let i=0;i<70;i++){const d=document.createElement('i');d.className='lp-conf';d.style.background=cols[i%cols.length];d.style.left=(innerWidth/2)+'px';d.style.top=(innerHeight*.45)+'px';if(i%3===0)d.style.borderRadius='50%';document.body.appendChild(d);
+ const ang=Math.random()*Math.PI*2,v=160+Math.random()*320;const dx=Math.cos(ang)*v,dy=Math.sin(ang)*v-180;
+ d.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${dx}px,${dy+420}px) rotate(${Math.random()*720-360}deg)`,opacity:0}],{duration:1400+Math.random()*700,easing:'cubic-bezier(.15,.7,.3,1)'}).onfinish=()=>d.remove()}}
+function lpToast(html,cta){const st=$('#lp-stage');if(!st)return;let t=$('.lp-unlock',st);if(!t){t=document.createElement('div');t.className='lp-unlock';t.setAttribute('role','status');st.appendChild(t)}t.innerHTML=html+(cta?` <a class="lp-btn solid" href="#signup">Start free trial</a>`:'');t.classList.remove('show');void t.offsetWidth;t.classList.add('show');clearTimeout(LP.tt);LP.tt=setTimeout(()=>t.classList.remove('show'),cta?5200:1800)}
+function lpUnlock(i){if(LP.unlocked.has(i))return;LP.unlocked.add(i);const n=LP.unlocked.size;const x=$('.lp-xp');if(x){x.querySelector('b').textContent=n;x.classList.remove('pop');void x.offsetWidth;x.classList.add('pop')}
+ if(n===LP_CH.length){lpConfetti();lpToast('★ All five unlocked. That’s the whole loop!',true)}else lpToast(`★ Unlocked: ${LP_CH[i].l}`)}
+
+/* add Pip + the unlock counter to the landing page */
+{const pl=pageLanding;pageLanding=()=>{let s=pl();
+ s=s.replace('<a class="lp-logo" href="#" aria-label="ClickSaver home"><span class="lp-mark" aria-hidden="true"></span>ClickSaver</a>',`<a class="lp-logo" href="#" aria-label="ClickSaver home">${pipSVG('pip-logo look')}<span>clicksaver</span></a>`);
+ s=s.replace('<div class="lp-orbit">',`<button class="lp-hpip" data-a="pipPoke" aria-label="Say hi to Pip, the ClickSaver mascot"><span class="lp-bub">Hi! I’m Pip. Tap me.</span>${pipSVG('look')}</button><div class="lp-orbit">`);
+ return s}}
+{const lf=lpFilm;lpFilm=()=>{let s=lf();
+ s=s.replace('<div class="lp-play" role="group" aria-label="Film controls">',`<div class="lp-guide" aria-hidden="true"><span class="lp-bub">${PIP_SAYS[0]}</span>${pipSVG('look')}</div><span class="lp-xp" role="status" aria-label="Chapters unlocked"><span aria-hidden="true">★</span> <b>${LP.unlocked.size}</b>/5 unlocked</span><div class="lp-play" role="group" aria-label="Film controls">`);
+ return s}}
+{const lm=lpMount;lpMount=()=>{lm();addEventListener('pointermove',pipLook,{passive:true});onCleanup(()=>removeEventListener('pointermove',pipLook));
+ const wrap=LP.frame;LP.frame=()=>{wrap();lpPipSync()};
+ const sync=()=>lpPipSync();addEventListener('scroll',sync,{passive:true});onCleanup(()=>removeEventListener('scroll',sync));lpPipSync()}}
+function lpPipSync(){const st=$('#lp-stage');if(!st)return;const g=$('.lp-guide',st);const f=$('#lp-film');
+ const r=f.getBoundingClientRect();const p=Math.max(0,Math.min(1,-r.top/((r.height-innerHeight)||1)));const pos=p*LP_CH.length;const ch=Math.min(LP_CH.length-1,Math.floor(pos));
+ for(let i=0;i<LP_CH.length;i++){if(pos>=i+.85||(i===LP_CH.length-1&&p>.97))lpUnlock(i)}
+ if(g){const pip=$('.pip',g);const done=$('.sc-approve.done',st);const m=ch===3&&done?'happy':PIP_MOOD[ch];if(pip.dataset.m!==m){pip.dataset.m=m;pip.classList.remove('pip-jump');void pip.getBoundingClientRect();pip.classList.add('pip-jump')}
+  const say=ch===3&&done?'Approved! Nothing else to do.':PIP_SAYS[ch];const b=$('.lp-bub',g);if(b.textContent!==say)b.textContent=say}}
 /* ================= Boot ================= */
 load();
 recomputeAll();
