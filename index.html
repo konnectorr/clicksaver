@@ -719,7 +719,7 @@ html.no-fa .plogo .fai+.lfb,html.no-fa .ptile .fai+.lfb{display:block}
 
 /* header */
 .lp-h{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:22px;padding:14px max(4vw,18px);background:color-mix(in srgb,var(--milk) 82%,transparent);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3)}
-.lp-logo{display:flex;align-items:center;gap:10px;font-weight:750;font-size:19px;text-decoration:none;letter-spacing:-.02em}
+.lp-logo{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:750;font-size:19px;text-decoration:none;letter-spacing:-.02em}
 .lp-mark{width:26px;height:26px;border-radius:9px;background:conic-gradient(from 210deg,var(--lilac),var(--sky),var(--mint),var(--butter),var(--peach),var(--lilac));box-shadow:inset 0 0 0 1.5px rgba(35,33,58,.12)}
 .lp-h nav{display:flex;gap:4px}
 .lp-h nav button,.lp-link{font:500 15px/1 inherit;font-family:inherit;color:var(--ink2);background:none;border:0;padding:10px 12px;border-radius:999px;cursor:pointer;text-decoration:none}
@@ -905,6 +905,32 @@ html.no-fa .plogo .fai+.lfb,html.no-fa .ptile .fai+.lfb{display:block}
 }
 @media (max-width:420px){.lp-h{gap:10px}.lp-link{display:none}.lp-ig{width:min(250px,100%)}.lp-fan .lp-post:nth-child(n+3){display:none}.lp-form{padding:18px;gap:12px}}
 
+/* phones: full-width, evenly sized buttons and roomy tap targets */
+.lp-btn{white-space:nowrap}
+.lp-hcta .sm{display:none}
+@media (max-width:600px){
+ .lp-h{padding:10px 16px;gap:8px}
+ .lp-logo{font-size:17px}
+ .lp-h .lp-btn.solid{min-height:42px;padding:0 16px;font-size:14.5px}
+ .lp-cta{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ .lp-cta .lp-btn.big{width:100%;min-height:52px;padding:0 10px;font-size:16px}
+ .lp-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .lp-pick>span{grid-column:1/-1;margin:0 0 2px}
+ .lp-pick button{width:100%;min-height:46px;padding:0 10px}
+ .lp-end .lp-btn.big{width:100%}
+ .lp-play{gap:12px}
+ .lp-pbtn{width:46px;height:46px}
+ .lp-track{height:46px}
+ .lp-track::before,.lp-fill{top:20px}
+ .lp-tick{font-size:0;width:44px;height:46px;padding:0;margin-left:-17px;top:0}
+ .lp-tick::before{left:17px;top:18px}
+ .lp-f2{gap:4px 6px;padding:18px 16px}
+ .lp-f2>span:first-child{width:100%;margin-bottom:4px}
+ .lp-f2 .sp{display:none}
+ .lp-f2 a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px}
+ .lp-faq a{display:inline-block;padding:6px 0}
+}
+@media (max-width:380px){.lp-hcta .lg{display:none}.lp-hcta .sm{display:inline}.lp-cta{grid-template-columns:1fr}}
 /* reduced motion: the film becomes five still frames, one after another */
 @media (prefers-reduced-motion:reduce){
  .lp-film{height:auto}
@@ -949,6 +975,8 @@ html.no-fa .plogo .fai+.lfb,html.no-fa .ptile .fai+.lfb{display:block}
 .lp-authwrap a{color:var(--ink)}
 .lp-authwrap .auth-card .orb{display:none}
 .lp-authwrap [data-a=theme]{display:none}
+@media (max-width:900px){.lp-authwrap .auth-r{padding-top:76px!important}}
+@media (max-width:480px){.lp-authwrap .auth-card{padding:26px 20px!important}.lp-authwrap .auth-card h2{font-size:28px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>window.CLICKSAVER_CONFIG={supabaseUrl:'https://edszexhtytbklehuvpfl.supabase.co',supabaseKey:'sb_publishable_pSaLr2Y7nCjvkGo9Ub43Ow_s3bN9fPH'};</script>
@@ -3417,7 +3445,7 @@ function pageLanding(){const plans=D.plans||[];try{sessionStorage.setItem('cs-in
  return `<div class="lp">
  <header class="lp-h"><a class="lp-logo" href="#" aria-label="ClickSaver home"><span class="lp-mark" aria-hidden="true"></span>ClickSaver</a>
   <nav aria-label="Sections"><button data-a="lpGo" data-k="lp-film">How it works</button><button data-a="lpGo" data-k="lp-price">Pricing</button><button data-a="lpGo" data-k="lp-faq">Questions</button></nav>
-  <span class="sp"></span><a class="lp-link" href="#login">Sign in</a><a class="lp-btn solid" href="#signup">Start free trial</a></header>
+  <span class="sp"></span><a class="lp-link" href="#login">Sign in</a><a class="lp-btn solid lp-hcta" href="#signup"><span class="lg">Start free trial</span><span class="sm">Try it free</span></a></header>
  <main id="main">
  <section class="lp-hero">
   <div class="lp-hl"><h1 class="lp-h1"><span>Social media</span> <span>that runs itself.</span></h1>
