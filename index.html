@@ -1045,6 +1045,31 @@ html.no-fa .plogo .fai+.lfb,html.no-fa .ptile .fai+.lfb{display:block}
 @media (max-width:600px){.lp-xp{padding:8px 10px;font-size:13px;top:auto;bottom:86px}.lp-unlock{max-width:92vw;white-space:normal}}
 @media (prefers-reduced-motion:reduce){.pip *{animation:none!important}.lp-guide,.lp-unlock,.lp-xp{display:none}}
 </style>
+<style>
+/* ===== Welcome logo reveal ===== */
+html.intro-on,html.intro-on body{overflow:hidden}
+.cs-intro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;font-family:'Bricolage Grotesque',system-ui,sans-serif;color:#23213A;cursor:pointer}
+.ci-bg{position:absolute;inset:0;background:#F7F6FB;overflow:hidden}
+.ci-b{position:absolute;border-radius:50%;filter:blur(2px)}
+.ci-b.b1{width:62vmax;height:62vmax;left:52%;top:-30vmax;background:#E6DCFF}
+.ci-b.b2{width:46vmax;height:46vmax;left:-14vmax;top:48%;background:#DDEBFC}
+.ci-b.b3{width:24vmax;height:24vmax;left:68%;top:66%;background:#FFE1D6}
+.ci-logo{position:relative;display:flex;align-items:center;gap:clamp(14px,2.4vw,28px)}
+.ci-pip{position:relative;width:clamp(96px,15vw,150px);flex:none}
+.ci-pip .pip{width:100%;height:auto;aspect-ratio:124/132}
+.ci-shadow{position:absolute;left:12%;right:12%;bottom:-6px;height:12px;border-radius:50%;background:#23213A;opacity:0}
+.ci-burst{position:absolute;left:50%;top:44%;width:0;height:0}
+.ci-burst i{position:absolute;left:0;top:0;width:14px;height:14px;border-radius:50%;opacity:0}
+.ci-burst i:nth-child(4n+1){background:#C9B8F5}.ci-burst i:nth-child(4n+2){background:#FFC9B5}.ci-burst i:nth-child(4n+3){background:#FFEFA6;border-radius:3px}.ci-burst i:nth-child(4n){background:#BDEBD6}
+.ci-word{display:flex;font-size:clamp(52px,10vw,124px);font-weight:780;letter-spacing:-.05em;line-height:1;opacity:0;font-variation-settings:'opsz' 96}
+.ci-word span{display:inline-block;overflow:hidden;padding:0 .01em .14em;margin-bottom:-.14em}
+.ci-word b{display:inline-block;font-weight:inherit;transform:translateY(110%)}
+.ci-stack{position:relative;display:flex;flex-direction:column;align-items:center;gap:clamp(18px,3vh,30px)}
+.cs-intro .pip-spark{transform-box:fill-box;transform-origin:center}
+.ci-tag{margin:0;text-align:center;font-size:clamp(16px,2vw,21px);font-weight:500;color:#5D5976;opacity:0}
+@media (max-width:600px){.ci-logo{flex-direction:column;gap:10px}}
+@media (prefers-reduced-motion:reduce){.cs-intro{display:none}}
+</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>window.CLICKSAVER_CONFIG={supabaseUrl:'https://edszexhtytbklehuvpfl.supabase.co',supabaseKey:'sb_publishable_pSaLr2Y7nCjvkGo9Ub43Ow_s3bN9fPH'};</script>
 <script>
@@ -3649,6 +3674,57 @@ function lpPipSync(){const st=$('#lp-stage');if(!st)return;const g=$('.lp-guide'
  for(let i=0;i<LP_CH.length;i++){if(pos>=i+.85||(i===LP_CH.length-1&&p>.97))lpUnlock(i)}
  if(g){const pip=$('.pip',g);const done=$('.sc-approve.done',st);const m=ch===3&&done?'happy':PIP_MOOD[ch];if(pip.dataset.m!==m){pip.dataset.m=m;pip.classList.remove('pip-jump');void pip.getBoundingClientRect();pip.classList.add('pip-jump')}
   const say=ch===3&&done?'Approved! Nothing else to do.':PIP_SAYS[ch];const b=$('.lp-bub',g);if(b.textContent!==say)b.textContent=say}}
+/* ===== Welcome logo reveal: plays every time the site is opened ===== */
+const INTRO={on:false};
+(function(){
+ if(REDUCED()||/[?&]nointro\b/.test(location.search))return;
+ INTRO.on=true;document.documentElement.classList.add('intro-on');
+ const word='clicksaver';
+ const ov=document.createElement('div');ov.className='cs-intro';ov.setAttribute('aria-hidden','true');
+ ov.innerHTML=`<div class="ci-bg"><i class="ci-b b1"></i><i class="ci-b b2"></i><i class="ci-b b3"></i></div>
+ <div class="ci-stack"><div class="ci-logo"><div class="ci-pip">${pipSVG('ci-p')}<span class="ci-shadow"></span><span class="ci-burst">${'<i></i>'.repeat(8)}</span></div>
+ <div class="ci-word">${[...word].map((c,i)=>`<span style="--i:${i}"><b>${c}</b></span>`).join('')}</div></div>
+ <p class="ci-tag">Social media that runs itself.</p></div>`;
+ document.body.appendChild(ov);
+ const pip=ov.querySelector('.pip'),all=ov.querySelector('.pip-all'),logo=ov.querySelector('.ci-logo');
+ const E='cubic-bezier(.2,.8,.2,1)',BOUNCE='cubic-bezier(.3,1.6,.45,1)';
+ const anims=[];const a=(el,k,o)=>{const x=el.animate(k,{fill:'both',...o});anims.push(x);return x};
+ let done=false,timers=[];const later=(f,t)=>timers.push(setTimeout(f,t));
+ // 1. pastel blobs bloom
+ ov.querySelectorAll('.ci-b').forEach((b,i)=>a(b,[{transform:'scale(.2)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:1100,delay:i*90,easing:E}));
+ // 2. Pip drops in with squash and stretch
+ a(ov.querySelector('.ci-pip'),[{transform:'translateY(-70vh) scale(.9,1.15)',opacity:0,offset:0},{transform:'translateY(-70vh) scale(.9,1.15)',opacity:1,offset:.05},{transform:'translateY(0) scale(.92,1.1)',offset:.55,easing:'ease-out'},{transform:'translateY(0) scale(1.18,.78)',offset:.68},{transform:'translateY(-26px) scale(.95,1.06)',offset:.84},{transform:'translateY(0) scale(1)',offset:1}],{duration:950,delay:150,easing:'cubic-bezier(.5,0,.75,0)'});
+ a(ov.querySelector('.ci-shadow'),[{transform:'scaleX(.2)',opacity:0},{transform:'scaleX(.2)',opacity:0,offset:.4},{transform:'scaleX(1.25)',opacity:.22,offset:.68},{transform:'scaleX(1)',opacity:.16}],{duration:950,delay:150});
+ // 3. spark ignites + sparkle burst, Pip smiles
+ later(()=>{pip.dataset.m='happy';a(ov.querySelector('.pip-spark'),[{transform:'scale(1) rotate(0)'},{transform:'scale(1.9) rotate(90deg)',offset:.45},{transform:'scale(1) rotate(180deg)'}],{duration:650,easing:BOUNCE});
+  ov.querySelectorAll('.ci-burst i').forEach((s,i)=>{const ang=i/8*Math.PI*2,r=110+(i%2)*40;a(s,[{transform:'translate(-50%,-50%) scale(0)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(ang)*r}px),calc(-50% + ${Math.sin(ang)*r}px)) scale(1)`,opacity:1,offset:.6},{transform:`translate(calc(-50% + ${Math.cos(ang)*r*1.25}px),calc(-50% + ${Math.sin(ang)*r*1.25}px)) scale(0)`,opacity:0}],{duration:800,easing:E})})},1020);
+ // 4. wordmark rises letter by letter, tagline follows
+ ov.querySelectorAll('.ci-word b').forEach((l,i)=>a(l,[{transform:'translateY(110%) rotate(8deg)'},{transform:'translateY(0) rotate(0)'}],{duration:700,delay:1050+i*45,easing:BOUNCE}));
+ a(ov.querySelector('.ci-word'),[{opacity:0},{opacity:1}],{duration:200,delay:1050});
+ {const wd=ov.querySelector('.ci-word'),cs=getComputedStyle(logo),row=cs.flexDirection==='row';
+  const off=row?(wd.offsetWidth+parseFloat(cs.columnGap||0))/2:(wd.offsetHeight+parseFloat(cs.rowGap||0))/2;
+  const from=row?`translateX(${off}px)`:`translateY(${off}px)`;
+  a(logo,[{transform:from,offset:0},{transform:from,offset:.56,easing:'cubic-bezier(.65,0,.25,1)'},{transform:'none',offset:1}],{duration:1800});}
+ a(ov.querySelector('.ci-tag'),[{opacity:0,transform:'translateY(12px)',filter:'blur(6px)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:600,delay:1650,easing:E});
+ later(()=>{pip.dataset.m='idle'},1900);
+ // 5. the logo flies into the header and the page is revealed through a growing window
+ const finish=(fast)=>{if(done)return;done=true;timers.forEach(clearTimeout);
+  const tgt=document.querySelector('.lp-logo .pip-logo, .pip-logo-a .pip-logo');const pr=ov.querySelector('.ci-pip').getBoundingClientRect();
+  const D=fast?380:900;
+  if(tgt&&!fast){const tr=tgt.getBoundingClientRect();const s=tr.width/pr.width;const dx=tr.left+tr.width/2-(pr.left+pr.width/2),dy=tr.top+tr.height/2-(pr.top+pr.height/2);
+   a(ov.querySelector('.ci-pip'),[{transform:'none'},{transform:`translate(${dx}px,${dy}px) scale(${s})`}],{duration:D,easing:'cubic-bezier(.7,0,.2,1)',composite:'replace'});
+   a(ov.querySelector('.ci-word'),[{opacity:1,transform:'none'},{opacity:0,transform:`translate(${dx*.6}px,${dy*.6}px) scale(.4)`}],{duration:D*.7,easing:'cubic-bezier(.7,0,.2,1)'});
+   a(ov.querySelector('.ci-tag'),[{opacity:1},{opacity:0}],{duration:250});
+   const cx=tr.left+tr.width/2,cy=tr.top+tr.height/2;
+   a(ov.querySelector('.ci-bg'),[{clipPath:`circle(150% at ${cx}px ${cy}px)`},{clipPath:`circle(0px at ${cx}px ${cy}px)`}],{duration:D,delay:80,easing:'cubic-bezier(.65,0,.35,1)'});
+  }else a(ov,[{opacity:1},{opacity:0}],{duration:D,easing:E});
+  setTimeout(()=>{ov.remove();INTRO.on=false;document.documentElement.classList.remove('intro-on');$('.lp')?.classList.add('ready')},D+120)};
+ later(()=>finish(false),2450);
+ ov.addEventListener('pointerdown',()=>finish(true));addEventListener('keydown',()=>finish(true),{once:true});
+ setTimeout(()=>finish(true),6000);
+})();
+/* hold the hero's own entrance until the reveal has finished */
+{const lm=lpMount;lpMount=()=>{lm();if(INTRO.on)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(INTRO.on)$('.lp')?.classList.remove('ready')}))}}
 /* ================= Boot ================= */
 load();
 recomputeAll();
