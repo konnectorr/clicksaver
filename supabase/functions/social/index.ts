@@ -35,14 +35,19 @@ export type Deps = {
   random: () => string;
 };
 
+function serverKey(get: (k: string) => string | undefined) {
+  // new projects: SUPABASE_SECRET_KEYS = {"default":"sb_secret_..."}; older projects: SUPABASE_SERVICE_ROLE_KEY
+  try { const all = JSON.parse(get('SUPABASE_SECRET_KEYS') || '{}'); const k = all.default || Object.values(all)[0]; if (k) return String(k); } catch { /* fall back */ }
+  return get('SUPABASE_SERVICE_ROLE_KEY') || get('SUPABASE_SECRET_KEY') || '';
+}
 function db(deps: Deps) {
   const url = deps.env('SUPABASE_URL')!;
-  const key = deps.env('SUPABASE_SERVICE_ROLE_KEY') || deps.env('SUPABASE_SECRET_KEY') || '';
+  const key = serverKey(deps.env);
   const headers: Record<string, string> = { apikey: key, 'Content-Type': 'application/json' };
   if (key.startsWith('eyJ')) headers.Authorization = `Bearer ${key}`;
   const call = async (path: string, init: RequestInit = {}) => {
     const r = await deps.fetch(`${url}${path}`, { ...init, headers: { ...headers, ...(init.headers || {}) } });
-    if (!r.ok) throw new Fail(500, 'The database did not answer. Try again in a moment.', 'db');
+    if (!r.ok) throw new Fail(500, `The database did not answer (${r.status}). Try again in a moment.`, 'db');
     return r;
   };
   return {
