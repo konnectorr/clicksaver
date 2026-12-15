@@ -4135,8 +4135,8 @@ if(REMOTE){
    Due posts for Instagram are published through that function, once per post and account (the function
    refuses a second publish with the same key). Step 3 moves this onto a server schedule. */
 const SOCIAL={ready:false,on:{instagram:false,facebook:false,linkedin:false,x:false},busy:new Set()};
-const SOC_PLAT={instagram:{l:'Instagram',p:'instagram',sub:'Business or Creator account'},facebook:{l:'Facebook',p:'facebook_page',sub:'Pages you manage'},linkedin:{l:'LinkedIn',p:'linkedin_page',sub:'Your profile now; company pages once LinkedIn approves the app'},x:{l:'X',p:'x',sub:'Your X account'}};
-const SOC_KEYS={instagram:'IG_APP_ID and IG_APP_SECRET',facebook:'FB_APP_ID and FB_APP_SECRET',linkedin:'LI_CLIENT_ID and LI_CLIENT_SECRET',x:'X_CLIENT_ID and X_CLIENT_SECRET'};
+const SOC_PLAT={instagram:{l:'Instagram',p:'instagram',sub:'Business or Creator account linked to a Facebook Page'},facebook:{l:'Facebook',p:'facebook_page',sub:'Pages you manage'},linkedin:{l:'LinkedIn',p:'linkedin_page',sub:'Your profile now; company pages once LinkedIn approves the app'},x:{l:'X',p:'x',sub:'Your X account'}};
+const SOC_KEYS={instagram:'FB_APP_ID and FB_APP_SECRET',facebook:'FB_APP_ID and FB_APP_SECRET',linkedin:'LI_CLIENT_ID and LI_CLIENT_SECRET',x:'X_CLIENT_ID and X_CLIENT_SECRET'};
 if(REMOTE){
  delete SYNC_COLLS.channels;delete SYNC_KIND2COLL.channel;  // accounts are stored by the server, not as content
  const fnUrl=`${CFG.supabaseUrl}/functions/v1/social`;

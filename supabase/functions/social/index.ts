@@ -2,8 +2,10 @@
 // Instagram, Facebook Pages, LinkedIn (profile, and company pages once LinkedIn approves) and X.
 //
 // Secrets (Supabase → Edge Functions → Secrets). A platform switches on when its pair is set:
-//   IG_APP_ID, IG_APP_SECRET       Meta App Dashboard → Instagram → API setup with Instagram login
+//   IG_APP_ID, IG_APP_SECRET       optional: older Meta apps with "API setup with Instagram login"
+//                                  (without them, Instagram connects through Facebook login using FB_APP_ID/FB_APP_SECRET)
 //   FB_APP_ID, FB_APP_SECRET       Meta App Dashboard → App settings → Basic (Facebook Login for Business)
+//   FB_CONFIG_ID                   Facebook Login for Business → Configurations (needed by business-type apps)
 //   LI_CLIENT_ID, LI_CLIENT_SECRET LinkedIn developer app → Auth
 //   X_CLIENT_ID, X_CLIENT_SECRET   X developer portal → your app → Keys and tokens → OAuth 2.0
 //   optional: IG_API_VERSION / FB_API_VERSION (default v26.0), LI_SCOPES, LI_VERSION (YYYYMM)
@@ -110,7 +112,7 @@ const NAME: Record<string, string> = { instagram: 'Instagram', facebook_page: 'F
 const MAXLEN: Record<string, number> = { instagram: 2200, facebook_page: 63206, linkedin_profile: 3000, linkedin_page: 3000, x: 280 };
 export const redirectUri = (deps: Deps, p: string) => `${deps.env('SUPABASE_URL')}/functions/v1/social/callback/${p}`;
 export const switchedOn = (deps: Deps) => ({
-  instagram: !!(deps.env('IG_APP_ID') && deps.env('IG_APP_SECRET')),
+  instagram: !!(deps.env('IG_APP_ID') && deps.env('IG_APP_SECRET')) || !!(deps.env('FB_APP_ID') && deps.env('FB_APP_SECRET')),
   facebook: !!(deps.env('FB_APP_ID') && deps.env('FB_APP_SECRET')),
   linkedin: !!(deps.env('LI_CLIENT_ID') && deps.env('LI_CLIENT_SECRET')),
   x: !!(deps.env('X_CLIENT_ID') && deps.env('X_CLIENT_SECRET')),
@@ -131,6 +133,9 @@ function apiFail(platform: string, status: number, msg: string, reauth: boolean,
 // ---------------------------------------------------------------- Facebook Pages (Graph API)
 const fbVersion = (deps: Deps) => deps.env('FB_API_VERSION') || 'v26.0';
 const FB_SCOPES = ['pages_show_list', 'pages_manage_posts', 'pages_read_engagement', 'business_management'];
+const IG_FB_SCOPES = ['instagram_basic', 'instagram_content_publish'];
+// Instagram goes through Facebook login unless the older Instagram-login keys are set
+const igViaFb = (deps: Deps) => !(deps.env('IG_APP_ID') && deps.env('IG_APP_SECRET'));
 async function fbCall(deps: Deps, method: string, path: string, token: string, params: Record<string, string> = {}) {
   const u = new URL(path.startsWith('http') ? path : `https://graph.facebook.com/${fbVersion(deps)}/${path}`);
   const all = { ...params, access_token: token };
@@ -225,12 +230,17 @@ async function start(deps: Deps, D: DB, userId: string, body: Record<string, unk
   await D.remove('oauth_states', `expires_at=lt.${new Date(deps.now()).toISOString()}`).catch(() => {});
   await D.insert('oauth_states', { state, user_id: userId, workspace_id: wsId, brand_id: brandId, platform, return_to: returnTo, ...(verifier ? { code_verifier: verifier } : {}) });
   let u: URL;
-  if (platform === 'instagram') {
+  let back_to = platform;
+  if (platform === 'instagram' && !igViaFb(deps)) {
     u = new URL('https://www.instagram.com/oauth/authorize');
     u.searchParams.set('client_id', deps.env('IG_APP_ID')!); u.searchParams.set('scope', IG_SCOPES.join(','));
-  } else if (platform === 'facebook') {
+  } else if (platform === 'facebook' || platform === 'instagram') {
+    back_to = 'facebook';
     u = new URL(`https://www.facebook.com/${fbVersion(deps)}/dialog/oauth`);
-    u.searchParams.set('client_id', deps.env('FB_APP_ID')!); u.searchParams.set('scope', FB_SCOPES.join(','));
+    u.searchParams.set('client_id', deps.env('FB_APP_ID')!);
+    const cfg = deps.env('FB_CONFIG_ID');
+    if (cfg) { u.searchParams.set('config_id', cfg); u.searchParams.set('override_default_response_type', 'true'); }
+    else u.searchParams.set('scope', [...FB_SCOPES, ...(platform === 'instagram' ? IG_FB_SCOPES : [])].join(','));
   } else if (platform === 'linkedin') {
     u = new URL('https://www.linkedin.com/oauth/v2/authorization');
     u.searchParams.set('client_id', deps.env('LI_CLIENT_ID')!); u.searchParams.set('scope', liScopes(deps).join(' '));
@@ -239,7 +249,7 @@ async function start(deps: Deps, D: DB, userId: string, body: Record<string, unk
     u.searchParams.set('client_id', deps.env('X_CLIENT_ID')!); u.searchParams.set('scope', X_SCOPES.join(' '));
     u.searchParams.set('code_challenge', await sha256url(verifier!)); u.searchParams.set('code_challenge_method', 'S256');
   }
-  u.searchParams.set('redirect_uri', redirectUri(deps, platform));
+  u.searchParams.set('redirect_uri', redirectUri(deps, back_to));
   u.searchParams.set('response_type', 'code');
   u.searchParams.set('state', state);
   return json(200, { url: u.toString() });
@@ -283,8 +293,22 @@ async function callbackFacebook(deps: Deps, D: DB, q: URLSearchParams) {
   try {
     const t = await fbCall(deps, 'GET', 'oauth/access_token', '', { client_id: deps.env('FB_APP_ID')!, client_secret: deps.env('FB_APP_SECRET')!, redirect_uri: redirectUri(deps, 'facebook'), code });
     const ll = await fbCall(deps, 'GET', 'oauth/access_token', '', { grant_type: 'fb_exchange_token', client_id: deps.env('FB_APP_ID')!, client_secret: deps.env('FB_APP_SECRET')!, fb_exchange_token: t.access_token });
-    const pages = await fbCall(deps, 'GET', 'me/accounts', ll.access_token || t.access_token, { fields: 'id,name,access_token,tasks,picture{url}', limit: '100' });
+    const pages = await fbCall(deps, 'GET', 'me/accounts', ll.access_token || t.access_token, { fields: 'id,name,access_token,tasks,picture{url},instagram_business_account{id,username,name,profile_picture_url}', limit: '100' });
     const list = (pages.data || []).filter((pg: Record<string, unknown>) => pg.access_token && (!Array.isArray(pg.tasks) || (pg.tasks as string[]).some((x) => ['CREATE_CONTENT', 'MANAGE'].includes(x))));
+    if (row.platform === 'instagram') {
+      const igs = list.filter((pg: Record<string, any>) => pg.instagram_business_account?.id);
+      if (!igs.length) return fail(list.length ? 'None of the shared Pages has an Instagram professional account linked. Link Instagram to your Facebook Page, then connect again.' : 'No Facebook Pages were shared. Connect again and tick the Page linked to your Instagram account.');
+      let n = 0, limited = false, first = '';
+      for (const pg of igs) {
+        const ig = pg.instagram_business_account;
+        try {
+          await saveAccount(deps, D, row, { platform: 'instagram', external_id: String(ig.id), handle: '@' + String(ig.username || ''), display_name: String(ig.name || ig.username || 'Instagram'), avatar_url: ig.profile_picture_url || null, account_type: 'facebook_login', scopes: IG_FB_SCOPES }, String(pg.access_token), null);
+          n++; if (!first) first = String(ig.username || '');
+        } catch (e) { if (e instanceof Fail && e.kind === 'limit') { limited = true; break; } throw e; }
+      }
+      if (!n) return fail('Your plan has no room for more social accounts. Upgrade to connect more.');
+      return back(row.return_to, { social: 'instagram_connected', handle: n === 1 ? first : `${n} accounts${limited ? ' (plan limit reached)' : ''}` });
+    }
     if (!list.length) return fail('No Facebook Pages were shared. Connect again and tick the Pages ClickSaver may post to.');
     let n = 0, limited = false;
     for (const pg of list) {
@@ -478,10 +502,11 @@ async function publish(deps: Deps, D: DB, userId: string, body: Record<string, u
 }
 
 
-type Conn = { id: string; platform: string; external_id: string; handle: string; workspace_id: string };
+type Conn = { id: string; platform: string; external_id: string; handle: string; workspace_id: string; account_type?: string | null };
 type Out = { id: string; permalink: string };
 const PUBLISH: Record<string, (deps: Deps, D: DB, c: Conn, caption: string, path: string, ai: boolean) => Promise<Out>> = {
   async instagram(deps, D, c, caption, path, ai) {
+    if (c.account_type === 'facebook_login') return await igFbPublish(deps, D, c, caption, path, ai);
     const token = await tokenFor(D, c);
     const params: Record<string, string> = { image_url: await D.sign('post-images', path, 3600), caption };
     if (ai) params.is_ai_generated = 'true';
@@ -526,6 +551,26 @@ const PUBLISH: Record<string, (deps: Deps, D: DB, c: Conn, caption: string, path
     return { id, permalink: `https://x.com/${String(c.handle || '').replace(/^@/, '') || 'i'}/status/${id}` };
   },
 };
+// Instagram professional account reached through its Facebook Page (Page token, graph.facebook.com)
+async function igFbPublish(deps: Deps, D: DB, c: Conn, caption: string, path: string, ai: boolean): Promise<Out> {
+  const token = await tokenFor(D, c);
+  const params: Record<string, string> = { image_url: await D.sign('post-images', path, 3600), caption };
+  if (ai) params.is_ai_generated = 'true';
+  const call = (m: string, p: string, q: Record<string, string>) => fbCall(deps, m, p, token, q).catch((e) => { if (e instanceof Fail && e.message.startsWith('Facebook')) throw new Fail(e.status, e.message.replace(/^Facebook/, 'Instagram'), e.kind); throw e; });
+  const container = await call('POST', `${c.external_id}/media`, params);
+  let ready = false;
+  for (let i = 0; i < 20 && !ready; i++) {
+    const s = await call('GET', String(container.id), { fields: 'status_code' });
+    if (s.status_code === 'FINISHED') ready = true;
+    else if (s.status_code === 'ERROR' || s.status_code === 'EXPIRED') throw new Fail(400, 'Instagram couldn\'t process the image. Use a JPEG between 4:5 and 1.91:1.', 'platform');
+    else await deps.sleep(3000);
+  }
+  if (!ready) throw new Fail(504, 'Instagram is still processing the image. Try again in a minute.', 'timeout');
+  const pub = await call('POST', `${c.external_id}/media_publish`, { creation_id: String(container.id) });
+  let permalink = '';
+  try { permalink = (await call('GET', String(pub.id), { fields: 'permalink' })).permalink || ''; } catch { /* live even without its link */ }
+  return { id: String(pub.id), permalink };
+}
 async function liPublish(deps: Deps, D: DB, c: Conn, caption: string, path: string, author: string): Promise<Out> {
   const token = await tokenFor(D, c);
   const post: Record<string, unknown> = {
@@ -549,10 +594,11 @@ async function check(deps: Deps, D: DB, userId: string, body: Record<string, unk
   const c = await connectionFor(D, userId, body.connection_id, ['owner', 'admin', 'editor']);
   if (c.status === 'revoked') throw new Fail(409, 'This account was disconnected.', 'reauth');
   const now = new Date(deps.now()).toISOString();
-  if (c.platform !== 'instagram') {
+  if (c.platform !== 'instagram' || c.account_type === 'facebook_login') {
     try {
       let who: { handle?: string; display_name?: string; avatar_url?: string | null } = {};
-      if (c.platform === 'facebook_page') { const d = await fbCall(deps, 'GET', String(c.external_id), await tokenFor(D, c), { fields: 'name,picture{url}' }); who = { handle: d.name, display_name: d.name, avatar_url: d.picture?.data?.url || c.avatar_url }; }
+      if (c.platform === 'instagram') { let d; try { d = await fbCall(deps, 'GET', String(c.external_id), await tokenFor(D, c), { fields: 'username,name,profile_picture_url' }); } catch (e) { if (e instanceof Fail) throw new Fail(e.status, e.message.replace(/^Facebook/, 'Instagram'), e.kind); throw e; } who = { handle: '@' + d.username, display_name: d.name || d.username, avatar_url: d.profile_picture_url || c.avatar_url }; }
+      else if (c.platform === 'facebook_page') { const d = await fbCall(deps, 'GET', String(c.external_id), await tokenFor(D, c), { fields: 'name,picture{url}' }); who = { handle: d.name, display_name: d.name, avatar_url: d.picture?.data?.url || c.avatar_url }; }
       else if (c.platform === 'x') { const d = (await xCall(deps, 'GET', 'users/me?user.fields=profile_image_url,username,name', await xToken(deps, D, c))).data || {}; who = { handle: '@' + d.username, display_name: d.name, avatar_url: d.profile_image_url || c.avatar_url }; }
       else { await liCall(deps, 'GET', 'https://api.linkedin.com/v2/userinfo', await tokenFor(D, c));
         if (c.token_expires_at && Date.parse(c.token_expires_at) - deps.now() < 7 * 864e5) throw new Fail(401, 'LinkedIn access ends within a week. Reconnect the account to renew it.', 'reauth'); }
