@@ -1260,6 +1260,15 @@ img.lp-art.paint{clip-path:inset(0 calc((1 - clamp(0,var(--t)*1.6,1))*100%) 0 0 
 .ci-b.b1{background:#E2D8FF!important}.ci-b.b2{background:#D9E9FC!important}.ci-b.b3{background:#FFDCCF!important}
 .ci-tag{letter-spacing:0;font-weight:500}
 </style>
+<style>
+#sync-pill{position:fixed;left:16px;bottom:16px;z-index:90;font:600 12.5px/1 system-ui,sans-serif;padding:8px 12px 8px 26px;border-radius:999px;background:var(--surface,#fff);color:var(--ink2,#5D5976);box-shadow:0 8px 20px -12px rgba(35,33,58,.35),inset 0 0 0 1px var(--line,#E3DFEF);pointer-events:none;transition:opacity .3s}
+#sync-pill::before{content:'';position:absolute;left:11px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#3BB77E}
+#sync-pill.sync-saving::before{background:#E7A93C;animation:syncPulse 1s ease-in-out infinite}
+#sync-pill.sync-error::before,#sync-pill.sync-offline::before{background:#E5484D}
+#sync-pill.sync-saved{opacity:.75}
+@keyframes syncPulse{50%{opacity:.3}}
+@media (max-width:700px){#sync-pill{bottom:76px}}
+</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>window.CLICKSAVER_CONFIG={supabaseUrl:'https://edszexhtytbklehuvpfl.supabase.co',supabaseKey:'sb_publishable_pSaLr2Y7nCjvkGo9Ub43Ow_s3bN9fPH'};</script>
 <script>
@@ -4120,6 +4129,96 @@ if(REMOTE){
 
  // the storage bucket takes files up to 50 MB
  const _up=api.upload.bind(api);api.upload=async(brandId,file,o)=>{if(file&&file.size>50*1024*1024)throw new ApiErr(413,'Files can be up to 50 MB.');return _up(brandId,file,o)};
+}
+/* ================= Step 2 of going live: real Instagram accounts and real publishing =================
+   Accounts come from public.social_connections (filled by the "social" Edge Function after Instagram sign-in).
+   Due posts for Instagram are published through that function, once per post and account (the function
+   refuses a second publish with the same key). Step 3 moves this onto a server schedule. */
+const SOCIAL={ready:false,instagram:false,busy:new Set()};
+if(REMOTE){
+ delete SYNC_COLLS.channels;delete SYNC_KIND2COLL.channel;  // accounts are stored by the server, not as content
+ const fnUrl=`${CFG.supabaseUrl}/functions/v1/social`;
+ async function social(body){const {data:{session}}=await sb.auth.getSession();
+  const r=await fetch(fnUrl,{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.supabaseKey,...(session?{Authorization:'Bearer '+session.access_token}:{})},body:JSON.stringify(body)});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new ApiErr(r.status,d?.error?.message||'The server didn’t answer. Try again.');return d}
+ window.socialCall=social;
+ Object.assign(ENV.publishing,{name:'Instagram',configured:false,setting:'IG_APP_ID and IG_APP_SECRET',note:'Instagram connects directly. Facebook, X and LinkedIn come next.'});
+ social({action:'status'}).then(s=>{SOCIAL.instagram=!!s.instagram;ENV.publishing.configured=SOCIAL.instagram;SOCIAL.ready=true;render()}).catch(()=>{SOCIAL.ready=true});
+
+ const mapConn=r=>({id:r.id,brand_id:r.brand_id,platform:r.platform,external_account_id:r.external_id,handle:r.handle,display_name:r.display_name||r.handle||'Instagram',avatar_url:r.avatar_url,
+  status:r.status==='needs_reauth'?'needs_reauth':r.queue_paused?'paused':'connected',queue_paused:!!r.queue_paused,queue_paused_reason:r.queue_paused?'manual':null,
+  last_checked_at:r.last_checked_at,last_error:r.last_error,token_expires_at:r.token_expires_at,created_at:r.created_at,route:'native',live:true});
+ async function loadChannels(){const {data,error}=await sb.from('social_connections').select('id,brand_id,platform,external_id,handle,display_name,avatar_url,status,queue_paused,token_expires_at,last_checked_at,last_error,created_at').neq('status','revoked');
+  if(error){if(!/social_connections/.test(error.message||''))console.error(error);D.channels=[];return}D.channels=data.map(mapConn);save(true)}
+ const _clr=Remote.clear.bind(Remote);Remote.clear=function(){_clr();D.channels=[]};
+ const _load=Remote.load.bind(Remote);Remote.load=async function(){const u=await _load(...arguments);if(u)await loadChannels().catch(e=>console.error(e));return u};
+
+ /* connect: Instagram signs in on instagram.com and comes back to the Channels page */
+ async function startInstagram(brandId){if(!SOCIAL.instagram)throw new ApiErr(503,'Instagram isn’t switched on yet. Add IG_APP_ID and IG_APP_SECRET to the Supabase Edge Function secrets.');
+  const d=await social({action:'start',platform:'instagram',workspace_id:cur.ws.id,brand_id:brandId,return_to:location.origin+location.pathname});location.href=d.url}
+ api.connectChannel=async(platform='instagram',brandId=cur.brand?.id)=>{need('channels');if(!brandId)throw new ApiErr(400,'Choose a brand first.');
+  if(platform!=='instagram')throw new ApiErr(501,`${PLATFORMS[platform]?.label||'This platform'} is coming next. Instagram works today.`);return startInstagram(brandId)};
+ const soon=[['facebook_page','Facebook Page'],['x','X'],['linkedin_page','LinkedIn Page']];
+ A.chConnect=()=>{need('channels');openDlg(`${dlgHead('Connect an account','You’ll sign in on the platform’s own page. ClickSaver never sees your password.')}<div class="dlg-b"><div class="col" style="gap:8px">
+  <div class="row nw li">${platIcon('instagram',30)}<span class="sp"><b>Instagram</b><br><span class="tiny mut">Business or Creator account</span></span>${SOCIAL.instagram?`<button class="btn pri sm" data-a="igConnect">Connect</button>`:`<span class="tag">Not switched on yet</span>`}</div>
+  ${soon.map(([k,l])=>`<div class="row nw li">${platIcon(k,30)}<span class="sp"><b>${l}</b></span><span class="tag">Coming next</span></div>`).join('')}</div>
+  ${SOCIAL.instagram?'':`<p class="tiny mut" style="margin-top:12px">To switch Instagram on, add IG_APP_ID and IG_APP_SECRET in Supabase → Edge Functions → Secrets.</p>`}</div>`)};
+ A.igConnect=async t=>{setBusy(t,true,'Opening Instagram...');try{await api.connectChannel('instagram',cur.brand?.id)}catch(e){setBusy(t,false);toast('Couldn’t connect',e.message,'dan')}};
+ A.obConnect=async t=>{if(t.dataset.k==='instagram'&&SOCIAL.instagram&&UI.ob?.brandId){try{await startInstagram(UI.ob.brandId);return}catch(e){toast('Couldn’t connect',e.message,'dan')}}
+  const a=UI.ob.p.connect_later;if(!a.includes(t.dataset.k))a.push(t.dataset.k);toast('Saved for later','You can connect it from Channels any time.');render()};
+
+ api.checkChannel=async id=>{need('channels');const c=chOr404(id);try{const r=await social({action:'check',connection_id:id});await loadChannels();toast('Account checked',r.renewed?'Access renewed for another 60 days.':'Everything works.')}catch(e){await loadChannels();throw e}};
+ A.chCheck=async t=>{setBusy(t,true,'Checking...');try{await api.checkChannel(t.dataset.id)}catch(e){fail(e)}render()};
+ api.disconnectChannel=async id=>{need('channels');await social({action:'disconnect',connection_id:id});D.groups.forEach(g=>g.channel_ids=g.channel_ids.filter(x=>x!==id));await loadChannels();save()};
+ A.chDisc=async t=>{const c=D.channels.find(x=>x.id===t.dataset.id);if(await confirmDlg({title:`Disconnect ${c.display_name}?`,body:`${h(c.display_name)} will stop posting for this brand. Past posts stay on Instagram.`,ok:'Disconnect',danger:true})){try{await api.disconnectChannel(c.id);toast('Disconnected',c.display_name)}catch(e){fail(e)}render()}};
+ const _pause=api.pauseChannel.bind(api);api.pauseChannel=async(id,p)=>{const {error}=await sb.rpc('social_set_paused',{p_conn:id,p_paused:!!p});if(error)throw sbErr(error);_pause(id,p)};
+ A.chPause=async t=>{try{await api.pauseChannel(t.dataset.id,t.dataset.p==='1');toast(t.dataset.p==='1'?'Queue paused':'Queue resumed',t.dataset.p==='1'?'Scheduled posts wait until you resume.':'Held posts go back to Scheduled.')}catch(e){fail(e)}render()};
+
+ /* back from Instagram */
+ {const q=new URLSearchParams(location.search);const ok=q.get('social'),err=q.get('social_error'),handle=q.get('handle');
+  if(ok||err){history.replaceState(null,'',location.pathname+location.hash);setTimeout(()=>{if(ok)toast('Instagram connected',handle?'@'+handle+' is ready to post.':'Ready to post.');else toast('Instagram didn’t connect',err,'dan')},1800)}}
+
+ /* ---------- publishing ---------- */
+ // Instagram takes JPEG between 4:5 and 1.91:1, so the first image is cropped to fit and saved as a JPEG for publishing
+ async function igImage(m,b,key){const blob=await Blobs.get(m.object_path);if(!blob)throw new ApiErr(404,'The image for this post couldn’t be found. Attach it again.');
+  const bmp=await createImageBitmap(blob);const r=bmp.width/bmp.height,tr=Math.min(1.91,Math.max(.8,r));
+  let sw=bmp.width,sh=bmp.height;if(r>tr)sw=Math.round(sh*tr);else if(r<tr)sh=Math.round(sw/tr);
+  const W=Math.min(1440,sw),H=Math.round(W/tr);const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);
+  g.drawImage(bmp,(bmp.width-sw)/2,(bmp.height-sh)/2,sw,sh,0,0,W,H);const jpg=await new Promise(res=>c.toBlob(res,'image/jpeg',.9));
+  const path=`${b.workspace_id}/${b.id}/publish/${key}.jpg`;const {error}=await sb.storage.from('post-images').upload(path,jpg,{upsert:true,contentType:'image/jpeg'});if(error)throw new ApiErr(500,'Couldn’t prepare the image: '+error.message);return path}
+
+ async function publishTarget(t){const p=D.posts.find(x=>x.id===t.post_id),c=D.channels.find(x=>x.id===t.channel_id);if(!p||!c)return;
+  const b=D.brands.find(x=>x.id===p.brand_id);const v=p.variants.find(x=>x.channel_id===c.id)||{};
+  SOCIAL.busy.add(t.id);t.status='publishing';t.attempts=(t.attempts||0)+1;t.publishing_since=nowIso();recompute(p);save();render();
+  try{const m=(v.media_ids||[]).map(id=>D.media.find(x=>x.id===id)).find(x=>x&&x.mime_type.startsWith('image/'));
+   if(!m)throw new ApiErr(400,'Instagram posts need an image. Attach one and try again.');
+   const path=await igImage(m,b,t.id);
+   const r=await social({action:'publish',connection_id:c.id,caption:String(v.text??p.body??'').slice(0,2200),image_path:path,ai_generated:m.source==='ai',idempotency_key:t.idempotency_key||(p.id+':'+c.id),post_id:p.id,target_id:t.id});
+   Object.assign(t,{status:'published',provider_post_id:r.media_id||null,published_url:r.permalink||null,published_at:nowIso(),error_message:null,error_code:null});
+   recompute(p);notify([p.created_by],{type:'publishing',title:'Posted to Instagram',body:postTitle(p),link:r.permalink||'#app-publishing'});
+   toast('Posted to Instagram',`${c.handle||c.display_name}: “${postTitle(p)}”`)}
+  catch(e){if(e.status===409&&/already being published/.test(e.message)){t.status='publishing'}
+   else{Object.assign(t,{status:'failed',error_message:e.message,error_code:e.status||null});recompute(p);
+    if(e.status===401)await loadChannels().catch(()=>{});
+    notify(ownersAdmins(D.workspaces.find(w=>w.id===p.workspace_id)),{type:'publishing',title:'A post didn’t go out',body:`“${postTitle(p)}”: ${e.message}`,link:'#app-publishing'});
+    toast('Not posted',e.message,'dan')}}
+  finally{SOCIAL.busy.delete(t.id);recompute(p);save();render()}}
+
+ const _tick=workerTick;
+ workerTick=function(){if(!D.session)return;const now=Date.now();
+  for(const t of D.targets){const c=D.channels.find(x=>x.id===t.channel_id);if(!c||!c.live||c.platform!=='instagram'||SOCIAL.busy.has(t.id))continue;
+   const due=t.status==='scheduled'&&new Date(t.scheduled_at)<=now;const stuck=t.status==='publishing'&&now-Date.parse(t.publishing_since||0)>10*60e3;
+   if(!(due||stuck))continue;if(c.status!=='connected'){if(t.status!=='held'){t.status='held';t.held_reason='channel';t.error_message='The account is paused or needs reconnecting.';recompute(D.posts.find(p=>p.id===t.post_id));save()}continue}
+   const p=D.posts.find(x=>x.id===t.post_id);if(!p||!D.brands.some(b=>b.id===p.brand_id))continue;
+   if(!can('schedule'))continue;publishTarget(t)}
+  // everything else keeps the old behaviour (held until that platform is connected)
+  _tick()};
+ setInterval(()=>{if(Sync.ready)workerTick()},20000);
+ const _submit=api.submit.bind(api);api.submit=function(){const r=_submit(...arguments);setTimeout(workerTick,1500);return r};
+ const _decide=api._decide.bind(api);api._decide=function(){const r=_decide(...arguments);setTimeout(workerTick,1500);return r};
+ api.retryTarget=tid=>{need('schedule');const t=D.targets.find(x=>x.id===tid);if(!t)throw new ApiErr(404,'Job not found.');api.post(t.post_id);
+  const c=D.channels.find(x=>x.id===t.channel_id);if(!c||!c.live)throw new ApiErr(503,'This platform isn’t connected yet, so the retry is held.');
+  Object.assign(t,{status:'scheduled',scheduled_at:nowIso(),error_message:null,held_reason:null});recompute(D.posts.find(p=>p.id===t.post_id));save();setTimeout(workerTick,300)};
 }
 /* ================= Boot ================= */
 load();
