@@ -1241,6 +1241,25 @@ img.lp-art.paint{clip-path:inset(0 calc((1 - clamp(0,var(--t)*1.6,1))*100%) 0 0 
 @media (prefers-reduced-motion:reduce){.lw-row{animation:none}.lw-rows{overflow-x:auto}.tp-cur{display:none}.tp *{animation:none!important}.lt-tabs button.on .lt-prog::after{animation:none}.lw-rot span{transition:none}}
 </style>
 <style>img.img-x{visibility:hidden}.lp-hart,.lw-img,.tl-it,.lp-canvas{background:linear-gradient(135deg,#EFE9FF,#E4F0FF 55%,#FFE9E1)}</style>
+<style>
+/* ===== new mark ===== */
+.cs-mark{display:block;flex:none;overflow:visible}
+.cs-mark .cm-s{transform-box:fill-box;transform-origin:center}
+.lp-logo .cs-logo{width:30px;height:30px}
+.pip-logo-a .cs-logo{width:28px;height:28px}
+.lp-logo:hover .cs-logo .cm-s,.pip-logo-a:hover .cs-logo .cm-s{animation:csSpin .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes csSpin{from{transform:rotate(-90deg) scale(.6)}}
+.lp-logo .cs-logo{box-shadow:0 8px 18px -10px rgba(35,33,58,.55);border-radius:9px}
+.lt-side .cs-mark{width:32px;height:32px;margin-bottom:10px}
+/* intro mark */
+.ci-mk{position:relative;width:clamp(84px,11vw,120px);aspect-ratio:1;flex:none}
+.ci-mk .cs-mark{width:100%;height:100%;filter:drop-shadow(0 24px 34px rgba(35,33,58,.28))}
+.ci-glow{position:absolute;left:62%;top:50%;width:90%;aspect-ratio:1;margin:-45% 0 0 -45%;border-radius:50%;background:radial-gradient(circle,rgba(255,201,181,.9),rgba(201,184,245,.5) 45%,transparent 70%);opacity:0;pointer-events:none}
+.ci-word{font-weight:760!important;letter-spacing:-.055em!important}
+.ci-b{filter:blur(40px)!important}
+.ci-b.b1{background:#E2D8FF!important}.ci-b.b2{background:#D9E9FC!important}.ci-b.b3{background:#FFDCCF!important}
+.ci-tag{letter-spacing:0;font-weight:500}
+</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>window.CLICKSAVER_CONFIG={supabaseUrl:'https://edszexhtytbklehuvpfl.supabase.co',supabaseKey:'sb_publishable_pSaLr2Y7nCjvkGo9Ub43Ow_s3bN9fPH'};</script>
 <script>
@@ -3621,6 +3640,13 @@ A.imgUse=async t=>{const S=IMGS();const b=cur.brand;if(!S.res)return;setBusy(t,t
   let attached=0;if(S.forPost&&location.hash==='#app-compose'){const p=cmpPost();/* one image for the whole post: Instagram, Facebook, LinkedIn and X all get it */for(const v of (p?.variants||[])){const pl=D.channels.find(c=>c.id===v.channel_id)?.platform;if(pl&&PLATFORMS[pl]&&PLATFORMS[pl].media===false)continue;v.media_ids=[...new Set([...(v.media_ids||[]),m.id])];if(!v.alt_text&&m.alt_text)v.alt_text=m.alt_text;attached++}if(attached)cmpPersist()}
   closeDlg();UI.img=null;render();toast(attached?`Image added to ${attached===1?'the post':'all '+attached+' platforms in this post'}`:'Image saved to the media library',attached?'You can also find it in the media library.':'Attach it to a post from the Brand media panel.')}
  catch(e){S.err=e.message;imgRender()}finally{setBusy(t,false)}};
+/* ===== ClickSaver mark: a "C" with an AI spark in its opening ===== */
+let csN=0;
+function csMark(cls='',label=''){const n=++csN;const a=label?`role="img" aria-label="${h(label)}"`:'aria-hidden="true"';
+ return `<svg class="cs-mark ${cls}" viewBox="0 0 48 48" ${a}><defs><linearGradient id="csg${n}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C9B8F5"/><stop offset="1" stop-color="#FFC9B5"/></linearGradient></defs>
+ <rect class="cm-t" width="48" height="48" rx="14" fill="#23213A"/>
+ <path class="cm-c" d="M31.8 16.2A11 11 0 1 0 31.8 31.8" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" pathLength="100"/>
+ <path class="cm-s" d="M36 18q.9 5.1 6 6-5.1.9-6 6-.9-5.1-6-6 5.1-.9 6-6z" fill="url(#csg${n})"/></svg>`}
 /* ================= Landing v3: pastel, one scroll-driven film ("a post is born") =================
    Overrides pageLanding/landingMount from js7. Signed-out visitors see this at #/ (home). */
 const postSrc=k=>(window.CS_POSTS&&window.CS_POSTS[k])||`/assets/posts/${k}.webp`;
@@ -3791,7 +3817,7 @@ A.lpType=t=>{if(LP.type===t.dataset.t)return;LP.type=t.dataset.t;const y=scrollY
 
 /* ---------- sign-in / sign-up: same pastel world as the landing page ---------- */
 {const pa=pageAuth;pageAuth=mode=>{const s=pa(mode);const a=s.indexOf('<aside class="auth-l v2">');if(a<0)return s;const b=s.indexOf('</aside>',a)+8;const B=LP_BIZ.skincare;const up=mode==='up';
- const aside=`<aside class="auth-l lp-auth"><a class="lp-logo" href="#" aria-label="ClickSaver home">${pipSVG('pip-logo')}<span>clicksaver</span></a>
+ const aside=`<aside class="auth-l lp-auth"><a class="lp-logo" href="#" aria-label="ClickSaver home">${csMark('cs-logo')}<span>clicksaver</span></a>
  <div class="la-mid"><h1>${up?'Your socials, handled from tomorrow.':'Good to see you again.'}</h1><p>${up?'Answer a few questions about your business. Your first posts are ready to approve by morning.':'Your posts, calendar and results are waiting in your workspace.'}</p>
  <div class="la-post" aria-hidden="true"><div class="lp-ph">${platIcon('instagram',24)}<b>${h(B.name)}</b></div><div class="lp-hart">${lpArt(B)}</div><div class="la-pl">${LP_PL.map(([p])=>platIcon(p,26)).join('')}<span>Posted to all four</span></div></div></div>
  <p class="la-foot">Plans, writes, draws and posts. You approve.</p></aside>`;
@@ -3819,8 +3845,8 @@ function pipSVG(cls='',label=''){const n=++pipN;const a=label?`role="img" aria-l
  </g></svg>`}
 
 /* new logo everywhere (landing, auth, legal pages and the app) */
-logo2=()=>`<a class="logo pip-logo-a" href="#" aria-label="ClickSaver home">${pipSVG('pip-logo')}<span>clicksaver</span></a>`;
-{const fav=`data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 132"><rect x="12" y="24" width="100" height="94" rx="42" fill="#C5B3F8" stroke="#23213A" stroke-width="6"/><path d="M62 24V8" stroke="#23213A" stroke-width="6" stroke-linecap="round"/><circle cx="62" cy="8" r="7" fill="#FFC9B5" stroke="#23213A" stroke-width="4"/><ellipse cx="45" cy="69" rx="11" ry="13" fill="#23213A"/><ellipse cx="79" cy="69" rx="11" ry="13" fill="#23213A"/><path d="M52 90q10 10 20 0" fill="none" stroke="#23213A" stroke-width="6" stroke-linecap="round"/></svg>`)}`;
+logo2=()=>`<a class="logo pip-logo-a" href="#" aria-label="ClickSaver home">${csMark('cs-logo')}<span>clicksaver</span></a>`;
+{const fav=`data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C9B8F5"/><stop offset="1" stop-color="#FFC9B5"/></linearGradient></defs><rect width="48" height="48" rx="14" fill="#23213A"/><path d="M31.8 16.2A11 11 0 1 0 31.8 31.8" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M36 18q.9 5.1 6 6-5.1.9-6 6-.9-5.1-6-6 5.1-.9 6-6z" fill="url(#g)"/></svg>`)}`;
  let l=document.querySelector('link[rel=icon]');if(!l){l=document.createElement('link');l.rel='icon';document.head.appendChild(l)}l.href=fav}
 
 /* Pip in the hero: eyes follow the cursor, tap for a jump and a heart */
@@ -3841,11 +3867,10 @@ function lpUnlock(i){if(LP.unlocked.has(i))return;LP.unlocked.add(i);const n=LP.
 
 /* add Pip + the unlock counter to the landing page */
 {const pl=pageLanding;pageLanding=()=>{let s=pl();
- s=s.replace('<a class="lp-logo" href="#" aria-label="ClickSaver home"><span class="lp-mark" aria-hidden="true"></span>ClickSaver</a>',`<a class="lp-logo" href="#" aria-label="ClickSaver home">${pipSVG('pip-logo look')}<span>clicksaver</span></a>`);
- s=s.replace('<div class="lp-orbit">',`<button class="lp-hpip" data-a="pipPoke" aria-label="Say hi to Pip, the ClickSaver mascot"><span class="lp-bub">Hi! I’m Pip. Tap me.</span>${pipSVG('look')}</button><div class="lp-orbit">`);
+ s=s.replace('<a class="lp-logo" href="#" aria-label="ClickSaver home"><span class="lp-mark" aria-hidden="true"></span>ClickSaver</a>',`<a class="lp-logo" href="#" aria-label="ClickSaver home">${csMark('cs-logo')}<span>clicksaver</span></a>`);
  return s}}
 {const lf=lpFilm;lpFilm=()=>{let s=lf();
- s=s.replace('<div class="lp-play" role="group" aria-label="Film controls">',`<div class="lp-guide" aria-hidden="true"><span class="lp-bub">${PIP_SAYS[0]}</span>${pipSVG('look')}</div><span class="lp-xp" role="status" aria-label="Chapters unlocked"><span aria-hidden="true">★</span> <b>${LP.unlocked.size}</b>/5 unlocked</span><div class="lp-play" role="group" aria-label="Film controls">`);
+ s=s.replace('<div class="lp-play" role="group" aria-label="Film controls">',`<span class="lp-xp" role="status" aria-label="Chapters unlocked"><span aria-hidden="true">★</span> <b>${LP.unlocked.size}</b>/5 unlocked</span><div class="lp-play" role="group" aria-label="Film controls">`);
  return s}}
 {const lm=lpMount;lpMount=()=>{lm();addEventListener('pointermove',pipLook,{passive:true});onCleanup(()=>removeEventListener('pointermove',pipLook));
  const wrap=LP.frame;LP.frame=()=>{wrap();lpPipSync()};
@@ -3863,46 +3888,44 @@ const INTRO={on:false};
  const word='clicksaver';
  const ov=document.createElement('div');ov.className='cs-intro';ov.setAttribute('aria-hidden','true');
  ov.innerHTML=`<div class="ci-bg"><i class="ci-b b1"></i><i class="ci-b b2"></i><i class="ci-b b3"></i></div>
- <div class="ci-stack"><div class="ci-logo"><div class="ci-pip">${pipSVG('ci-p')}<span class="ci-shadow"></span><span class="ci-burst">${'<i></i>'.repeat(8)}</span></div>
+ <div class="ci-stack"><div class="ci-logo"><div class="ci-mk"><span class="ci-glow"></span>${csMark('ci-m')}</div>
  <div class="ci-word">${[...word].map((c,i)=>`<span style="--i:${i}"><b>${c}</b></span>`).join('')}</div></div>
  <p class="ci-tag">Social media that runs itself.</p></div>`;
  document.body.appendChild(ov);
- const pip=ov.querySelector('.pip'),all=ov.querySelector('.pip-all'),logo=ov.querySelector('.ci-logo');
- const E='cubic-bezier(.2,.8,.2,1)',BOUNCE='cubic-bezier(.3,1.6,.45,1)';
+ const mk=ov.querySelector('.ci-mk'),logo=ov.querySelector('.ci-logo');
+ const E='cubic-bezier(.2,.8,.2,1)',SOFT='cubic-bezier(.34,1.35,.5,1)';
  const anims=[];const a=(el,k,o)=>{const x=el.animate(k,{fill:'both',...o});anims.push(x);return x};
  let done=false,timers=[];const later=(f,t)=>timers.push(setTimeout(f,t));
- // 1. pastel blobs bloom
- ov.querySelectorAll('.ci-b').forEach((b,i)=>a(b,[{transform:'scale(.2)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:1100,delay:i*90,easing:E}));
- // 2. Pip drops in with squash and stretch
- a(ov.querySelector('.ci-pip'),[{transform:'translateY(-70vh) scale(.9,1.15)',opacity:0,offset:0},{transform:'translateY(-70vh) scale(.9,1.15)',opacity:1,offset:.05},{transform:'translateY(0) scale(.92,1.1)',offset:.55,easing:'ease-out'},{transform:'translateY(0) scale(1.18,.78)',offset:.68},{transform:'translateY(-26px) scale(.95,1.06)',offset:.84},{transform:'translateY(0) scale(1)',offset:1}],{duration:950,delay:150,easing:'cubic-bezier(.5,0,.75,0)'});
- a(ov.querySelector('.ci-shadow'),[{transform:'scaleX(.2)',opacity:0},{transform:'scaleX(.2)',opacity:0,offset:.4},{transform:'scaleX(1.25)',opacity:.22,offset:.68},{transform:'scaleX(1)',opacity:.16}],{duration:950,delay:150});
- // 3. spark ignites + sparkle burst, Pip smiles
- later(()=>{pip.dataset.m='happy';a(ov.querySelector('.pip-spark'),[{transform:'scale(1) rotate(0)'},{transform:'scale(1.9) rotate(90deg)',offset:.45},{transform:'scale(1) rotate(180deg)'}],{duration:650,easing:BOUNCE});
-  ov.querySelectorAll('.ci-burst i').forEach((s,i)=>{const ang=i/8*Math.PI*2,r=110+(i%2)*40;a(s,[{transform:'translate(-50%,-50%) scale(0)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(ang)*r}px),calc(-50% + ${Math.sin(ang)*r}px)) scale(1)`,opacity:1,offset:.6},{transform:`translate(calc(-50% + ${Math.cos(ang)*r*1.25}px),calc(-50% + ${Math.sin(ang)*r*1.25}px)) scale(0)`,opacity:0}],{duration:800,easing:E})})},1020);
- // 4. wordmark rises letter by letter, tagline follows
- ov.querySelectorAll('.ci-word b').forEach((l,i)=>a(l,[{transform:'translateY(110%) rotate(8deg)'},{transform:'translateY(0) rotate(0)'}],{duration:700,delay:1050+i*45,easing:BOUNCE}));
- a(ov.querySelector('.ci-word'),[{opacity:0},{opacity:1}],{duration:200,delay:1050});
+ // 1. soft colour blooms in
+ ov.querySelectorAll('.ci-b').forEach((b,i)=>a(b,[{transform:'scale(.4)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:1400,delay:i*110,easing:E}));
+ // 2. the tile settles in, the C draws itself, the spark lights up
+ a(mk,[{transform:'scale(.55) rotate(-10deg)',opacity:0,filter:'blur(10px)'},{transform:'scale(1) rotate(0)',opacity:1,filter:'blur(0)'}],{duration:900,delay:150,easing:SOFT});
+ a(ov.querySelector('.cm-c'),[{strokeDasharray:'100 100',strokeDashoffset:100},{strokeDasharray:'100 100',strokeDashoffset:0}],{duration:850,delay:450,easing:'cubic-bezier(.65,0,.35,1)'});
+ a(ov.querySelector('.cm-s'),[{transform:'scale(0) rotate(-90deg)',opacity:0},{transform:'scale(1.3) rotate(20deg)',opacity:1,offset:.6},{transform:'scale(1) rotate(0)',opacity:1}],{duration:700,delay:1050,easing:E});
+ a(ov.querySelector('.ci-glow'),[{transform:'scale(.6)',opacity:0},{transform:'scale(1.15)',opacity:.9,offset:.4},{transform:'scale(1.5)',opacity:0}],{duration:1300,delay:1050,easing:'ease-out'});
+ // 3. wordmark rises letter by letter, tagline follows; the mark glides from centre into the lockup
+ a(ov.querySelector('.ci-word'),[{opacity:0},{opacity:1}],{duration:200,delay:1150});
+ ov.querySelectorAll('.ci-word b').forEach((l,i)=>a(l,[{transform:'translateY(105%)',filter:'blur(8px)',opacity:0},{transform:'translateY(0)',filter:'blur(0)',opacity:1}],{duration:800,delay:1150+i*40,easing:E}));
  {const wd=ov.querySelector('.ci-word'),cs=getComputedStyle(logo),row=cs.flexDirection==='row';
   const off=row?(wd.offsetWidth+parseFloat(cs.columnGap||0))/2:(wd.offsetHeight+parseFloat(cs.rowGap||0))/2;
   const from=row?`translateX(${off}px)`:`translateY(${off}px)`;
-  a(logo,[{transform:from,offset:0},{transform:from,offset:.56,easing:'cubic-bezier(.65,0,.25,1)'},{transform:'none',offset:1}],{duration:1800});}
- a(ov.querySelector('.ci-tag'),[{opacity:0,transform:'translateY(12px)',filter:'blur(6px)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:600,delay:1650,easing:E});
- later(()=>{pip.dataset.m='idle'},1900);
- // 5. the logo flies into the header and the page is revealed through a growing window
+  a(logo,[{transform:from,offset:0},{transform:from,offset:.55,easing:'cubic-bezier(.65,0,.25,1)'},{transform:'none',offset:1}],{duration:1950});}
+ a(ov.querySelector('.ci-tag'),[{opacity:0,transform:'translateY(10px)',filter:'blur(6px)',letterSpacing:'.08em'},{opacity:1,transform:'none',filter:'blur(0)',letterSpacing:'0em'}],{duration:800,delay:1750,easing:E});
+ // 4. the mark flies into the header and the page opens through a widening window
  const finish=(fast)=>{if(done)return;done=true;timers.forEach(clearTimeout);
-  const tgt=document.querySelector('.lp-logo .pip-logo, .pip-logo-a .pip-logo');const pr=ov.querySelector('.ci-pip').getBoundingClientRect();
-  const D=fast?380:900;
+  const tgt=document.querySelector('.lp-logo .cs-mark, .pip-logo-a .cs-mark');const pr=mk.getBoundingClientRect();
+  const D=fast?380:950;
   if(tgt&&!fast){const tr=tgt.getBoundingClientRect();const s=tr.width/pr.width;const dx=tr.left+tr.width/2-(pr.left+pr.width/2),dy=tr.top+tr.height/2-(pr.top+pr.height/2);
-   a(ov.querySelector('.ci-pip'),[{transform:'none'},{transform:`translate(${dx}px,${dy}px) scale(${s})`}],{duration:D,easing:'cubic-bezier(.7,0,.2,1)',composite:'replace'});
-   a(ov.querySelector('.ci-word'),[{opacity:1,transform:'none'},{opacity:0,transform:`translate(${dx*.6}px,${dy*.6}px) scale(.4)`}],{duration:D*.7,easing:'cubic-bezier(.7,0,.2,1)'});
+   a(mk,[{transform:'none'},{transform:`translate(${dx}px,${dy}px) scale(${s})`}],{duration:D,easing:'cubic-bezier(.7,0,.2,1)'});
+   a(ov.querySelector('.ci-word'),[{opacity:1,transform:'none',filter:'blur(0)'},{opacity:0,transform:`translate(${dx*.5}px,${dy*.5}px) scale(.5)`,filter:'blur(6px)'}],{duration:D*.7,easing:'cubic-bezier(.7,0,.2,1)'});
    a(ov.querySelector('.ci-tag'),[{opacity:1},{opacity:0}],{duration:250});
    const cx=tr.left+tr.width/2,cy=tr.top+tr.height/2;
    a(ov.querySelector('.ci-bg'),[{clipPath:`circle(150% at ${cx}px ${cy}px)`},{clipPath:`circle(0px at ${cx}px ${cy}px)`}],{duration:D,delay:80,easing:'cubic-bezier(.65,0,.35,1)'});
   }else a(ov,[{opacity:1},{opacity:0}],{duration:D,easing:E});
   setTimeout(()=>{ov.remove();INTRO.on=false;document.documentElement.classList.remove('intro-on');$('.lp')?.classList.add('ready')},D+120)};
- later(()=>finish(false),2450);
+ later(()=>finish(false),2900);
  ov.addEventListener('pointerdown',()=>finish(true));addEventListener('keydown',()=>finish(true),{once:true});
- setTimeout(()=>finish(true),6000);
+ setTimeout(()=>finish(true),6500);
 })();
 /* hold the hero's own entrance until the reveal has finished */
 {const lm=lpMount;lpMount=()=>{lm();if(INTRO.on)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(INTRO.on)$('.lp')?.classList.remove('ready')}))}}
@@ -3924,7 +3947,7 @@ function lpWall(){const row=(ks,off)=>{const set=ks.map((k,i)=>lpCard(k,i+off)).
  <div class="lw-rows"><div class="lw-row" style="--d:70s">${row(a,0)}</div><div class="lw-row rev" style="--d:80s">${row(b,3)}</div></div>
  <p class="lw-note">Example posts shown for illustration.</p>
  <div class="lw-scale">
-  ${[['One business','You and one brand. Pip plans the week, you approve from your phone over coffee.',['1 brand','Daily approval email','Autopilot when you’re ready'],'#EFE9FF'],
+  ${[['One business','You and one brand. ClickSaver plans the week, you approve from your phone over coffee.',['1 brand','Daily approval email','Autopilot when you’re ready'],'#EFE9FF'],
      ['Growing team','Bring in your team with roles, so drafts, approvals and publishing each have an owner.',['Team seats','Roles and approvals','Shared media library'],'#E4F0FF'],
      ['Agencies and multi-location','Run every client or branch from one workspace, each with its own brief, voice and calendar.',['Many brands, one login','Client approval links','White-label reports'],'#FFE9E1']]
    .map(([t,d,li,bg],i)=>`<div class="lw-tier" style="--bg:${bg};--k:${i}"><div class="lw-stack" aria-hidden="true">${Array.from({length:i===0?1:i===1?3:6},(_,j)=>`<i style="--j:${j};background-image:url('${LP_BIZ[LP_KEYS[(j+i*2)%LP_KEYS.length]].img.src}')"></i>`).join('')}</div>
@@ -3937,7 +3960,7 @@ const LP_TOUR=[
  {k:'apr',t:'Approvals',d:'Tomorrow’s posts arrive in one list. Approve all, edit a caption, or ask for a redo with a note.'},
  {k:'lib',t:'Media library',d:'Your photos and every AI image in one place, tagged and ready to reuse.'},
  {k:'brand',t:'Brands and clients',d:'Switch between brands in one click. Each keeps its own brief, voice, team and calendar.'},
- {k:'res',t:'Results',d:'A weekly summary in plain words: what people liked, and what Pip will do more of.'}];
+ {k:'res',t:'Results',d:'A weekly summary in plain words: what people liked, and what it will do more of.'}];
 const lpTh=(k,cls='')=>`<img class="${cls}" src="${LP_BIZ[k].img.src}" alt="" loading="lazy" decoding="async">`;
 function lpTourPanels(){const K=LP_KEYS;const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
  const cal=`<div class="tp tp-cal" data-k="cal"><div class="tp-bar"><b>This week</b><span class="tp-pill">All platforms</span></div>
@@ -3952,13 +3975,13 @@ function lpTourPanels(){const K=LP_KEYS;const days=['Mon','Tue','Wed','Thu','Fri
   <div class="tb-ws">${lpTh(K[3])}<div><b>Creator account</b><p>Brief, voice, team and calendar switched.</p></div></div><span class="tp-cur c-brand" aria-hidden="true"></span></div>`;
  const res=`<div class="tp tp-res" data-k="res"><div class="tp-bar"><b>This week, in plain words</b><span class="tp-pill ok">Weekly summary</span></div>
   <div class="tr-body"><div class="tr-chart">${LP_PL.map(([p,l],i)=>`<div class="tr-col"><i style="--h:${[.62,.48,.36,.8][i]};--k:${i}"></i>${platIcon(p,18)}<small>${l}</small></div>`).join('')}</div>
-  <div class="tr-sum"><p><b>What worked:</b> posts that taught something got the most saves.</p><p><b>Next week:</b> Pip will plan more how-to posts and keep your best posting times.</p>${lpTh(K[1],'tr-th')}</div></div></div>`;
+  <div class="tr-sum"><p><b>What worked:</b> posts that taught something got the most saves.</p><p><b>Next week:</b> more how-to posts, at your best posting times.</p>${lpTh(K[1],'tr-th')}</div></div></div>`;
  return cal+apr+lib+brand+res}
 function lpTour(){return `<section class="lp-tour" id="lp-tour" aria-labelledby="lt-h">
  <div class="lt-head"><h2 id="lt-h">Running it takes minutes a week.</h2><p>Everything lives in one calm workspace. Here’s what you’ll actually do.</p></div>
  <div class="lt-wrap"><div class="lt-tabs" role="tablist" aria-label="Product tour">${LP_TOUR.map((s,i)=>`<button role="tab" id="lt-t${i}" aria-controls="lt-win" aria-selected="${i===0}" class="${i?'':'on'}" data-a="ltTab" data-i="${i}"><b>${s.t}</b><span>${s.d}</span><i class="lt-prog" aria-hidden="true"></i></button>`).join('')}</div>
   <div class="lt-win" id="lt-win" role="tabpanel" aria-labelledby="lt-t0" data-on="cal"><div class="lt-chrome" aria-hidden="true"><i></i><i></i><i></i><span>app.clicksaver.org</span></div>
-   <div class="lt-app"><nav class="lt-side" aria-hidden="true">${pipSVG('lt-pip')}${['M4 5h16v14H4zM4 9h16','M5 12l4 4 10-10','M4 5h16v14H4zM8 14l3-3 5 5','M12 4a4 4 0 110 8 4 4 0 010-8zM5 20c1-4 13-4 14 0','M5 19V10M12 19V5M19 19v-6'].map((d,i)=>`<svg class="${['cal','apr','lib','brand','res'][i]}" viewBox="0 0 24 24"><path d="${d}"/></svg>`).join('')}</nav>
+   <div class="lt-app"><nav class="lt-side" aria-hidden="true">${csMark('lt-pip')}${['M4 5h16v14H4zM4 9h16','M5 12l4 4 10-10','M4 5h16v14H4zM8 14l3-3 5 5','M12 4a4 4 0 110 8 4 4 0 010-8zM5 20c1-4 13-4 14 0','M5 19V10M12 19V5M19 19v-6'].map((d,i)=>`<svg class="${['cal','apr','lib','brand','res'][i]}" viewBox="0 0 24 24"><path d="${d}"/></svg>`).join('')}</nav>
     <div class="lt-main">${lpTourPanels()}</div></div></div></div>
  <dl class="lt-more">${[['Brand brief','Change your style or goals any time; tomorrow’s posts follow.'],['Post something different','Tell it about today’s news and it works it into the plan.'],['Autopilot','Skip approvals entirely once you trust the posts.'],['Four platforms','Instagram, Facebook, X and LinkedIn from one place.']].map(([t,d])=>`<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl></section>`}
 
