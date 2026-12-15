@@ -9,7 +9,7 @@
 //   LI_CLIENT_ID, LI_CLIENT_SECRET LinkedIn developer app → Auth
 //   X_CLIENT_ID, X_CLIENT_SECRET   X developer portal → your app → Keys and tokens → OAuth 2.0
 //   optional: IG_API_VERSION / FB_API_VERSION (default v26.0), LI_SCOPES, LI_VERSION (YYYYMM)
-//   APP_URL                        optional, your site address; if set, sign-ins can only return there
+//   APP_URL                        optional, your site address(es), comma-separated; if set, sign-ins can only return there
 // Supabase provides SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY automatically.
 // Deploy with "Verify JWT" OFF: Instagram calls the callback without a Supabase sign-in; every other action checks the user itself.
 // Redirect URIs to register: https://<project>.supabase.co/functions/v1/social/callback/{instagram|facebook|linkedin|x}
@@ -199,8 +199,9 @@ export function safeReturn(deps: Deps, raw: unknown) {
   try { u = new URL(String(raw || '')); } catch { throw new Fail(400, 'Missing return address.', 'bad_request'); }
   const local = u.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(u.hostname);
   if (u.protocol !== 'https:' && !local) throw new Fail(400, 'The app must run on https to connect accounts.', 'bad_request');
-  const app = deps.env('APP_URL');
-  if (app) { let a: URL; try { a = new URL(app); } catch { a = u; } if (a.origin !== u.origin) throw new Fail(400, 'Sign-ins can only return to the ClickSaver site.', 'bad_request'); }
+  // APP_URL may list several site addresses, separated by commas
+  const apps = (deps.env('APP_URL') || '').split(',').map((x) => x.trim()).filter(Boolean);
+  if (apps.length && !apps.some((x) => { try { return new URL(x).origin === u.origin; } catch { return false; } })) throw new Fail(400, 'Sign-ins can only return to the ClickSaver site.', 'bad_request');
   return u.origin + u.pathname;
 }
 const back = (returnTo: string, params: Record<string, string>) => {
