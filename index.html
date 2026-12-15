@@ -1240,6 +1240,7 @@ img.lp-art.paint{clip-path:inset(0 calc((1 - clamp(0,var(--t)*1.6,1))*100%) 0 0 
 }
 @media (prefers-reduced-motion:reduce){.lw-row{animation:none}.lw-rows{overflow-x:auto}.tp-cur{display:none}.tp *{animation:none!important}.lt-tabs button.on .lt-prog::after{animation:none}.lw-rot span{transition:none}}
 </style>
+<style>img.img-x{visibility:hidden}.lp-hart,.lw-img,.tl-it,.lp-canvas{background:linear-gradient(135deg,#EFE9FF,#E4F0FF 55%,#FFE9E1)}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>window.CLICKSAVER_CONFIG={supabaseUrl:'https://edszexhtytbklehuvpfl.supabase.co',supabaseKey:'sb_publishable_pSaLr2Y7nCjvkGo9Ub43Ow_s3bN9fPH'};</script>
 <script>
@@ -3993,6 +3994,8 @@ A.ltTab=t=>{LP.tourHold=true;ltShow(+t.dataset.i)};
 }}
 {const lt=A.lpType;A.lpType=(t,e)=>{if(e&&e.isTrusted)LP.userPicked=true;return lt(t,e)}}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.lp-pick button'))LP.userPicked=true},true);
+/* if an example image can't load (blocked or offline), show a soft tile instead of alt text */
+document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&/postimg\.cc/.test(t.src))t.classList.add('img-x')},true);
 /* ================= Boot ================= */
 load();
 recomputeAll();
