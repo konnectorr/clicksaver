@@ -4214,8 +4214,18 @@ if(REMOTE){
    if(!(due||stuck))continue;if(c.status!=='connected'){if(t.status!=='held'){t.status='held';t.held_reason='channel';t.error_message='The account is paused or needs reconnecting.';recompute(D.posts.find(p=>p.id===t.post_id));save()}continue}
    const p=D.posts.find(x=>x.id===t.post_id);if(!p||!D.brands.some(b=>b.id===p.brand_id))continue;
    if(!can('schedule'))continue;publishTarget(t)}
+  prepareAhead();
   // everything else keeps the old behaviour (held until that platform is connected)
   _tick()};
+ // the server publishes due posts every minute; get each image ready ahead so it can, even with the app closed
+ const preparing=new Set();
+ async function prepareAhead(){if(!can('schedule'))return;const soon=Date.now()+14*864e5;
+  for(const t of D.targets){if(t.status!=='scheduled'||preparing.has(t.id)||preparing.size>=2)continue;if(new Date(t.scheduled_at)>soon)continue;
+   const c=D.channels.find(x=>x.id===t.channel_id);if(!c||!c.live)continue;const p=D.posts.find(x=>x.id===t.post_id);if(!p)continue;
+   const b=D.brands.find(x=>x.id===p.brand_id);const v=p.variants.find(x=>x.channel_id===c.id)||{};
+   const m=(v.media_ids||[]).map(id=>D.media.find(x=>x.id===id)).find(x=>x&&x.mime_type.startsWith('image/'));
+   if(!m||!b){if(t.image_path){delete t.image_path;delete t.image_media;save()}continue}if(t.image_path&&t.image_media===m.id)continue;
+   preparing.add(t.id);postImage(m,b,t.id,c.platform==='instagram').then(path=>{const cur2=D.targets.find(x=>x.id===t.id);if(cur2&&cur2.status==='scheduled'){cur2.image_path=path;cur2.image_media=m.id;cur2.ai_image=m.source==='ai';save()}}).catch(()=>{}).finally(()=>preparing.delete(t.id))}}
  setInterval(()=>{if(Sync.ready)workerTick()},20000);
  const _submit=api.submit.bind(api);api.submit=function(){const r=_submit(...arguments);setTimeout(workerTick,1500);return r};
  const _decide=api._decide.bind(api);api._decide=function(){const r=_decide(...arguments);setTimeout(workerTick,1500);return r};

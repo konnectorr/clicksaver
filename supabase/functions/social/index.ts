@@ -67,6 +67,10 @@ function db(deps: Deps) {
       await call(`/rest/v1/${table}?${query}`, { method: 'PATCH', body: JSON.stringify(patch), headers: { Prefer: 'return=minimal' } });
     },
     async remove(table: string, query: string) { await call(`/rest/v1/${table}?${query}`, { method: 'DELETE' }); },
+    async claim(table: string, query: string, patch: unknown) {
+      const r = await call(`/rest/v1/${table}?${query}`, { method: 'PATCH', body: JSON.stringify(patch), headers: { Prefer: 'return=representation' } });
+      const t = await r.text(); return t ? JSON.parse(t) : [];
+    },
     async count(table: string, query: string) {
       const r = await call(`/rest/v1/${table}?${query}&select=id`, { headers: { Prefer: 'count=exact', Range: '0-0' } });
       return Number((r.headers.get('content-range') || '').split('/')[1] || 0);
@@ -455,6 +459,12 @@ async function markReauth(deps: Deps, D: DB, c: { id: string }, msg: string) {
 
 async function publish(deps: Deps, D: DB, userId: string, body: Record<string, unknown>) {
   const c = await connectionFor(D, userId, body.connection_id, ['owner', 'admin', 'editor']);
+  const out = await publishConn(deps, D, c, userId, body);
+  return json(200, { ok: true, media_id: out.id, permalink: out.permalink, ...(out.already ? { already: true } : {}) });
+}
+
+// publish to one connected account; used by the app (publish) and by the server schedule (tick)
+async function publishConn(deps: Deps, D: DB, c: Record<string, any>, userId: string | null, body: Record<string, unknown>): Promise<Out & { already?: boolean }> {
   const P = NAME[c.platform] || 'This platform';
   if (c.status !== 'active') throw new Fail(409, `Reconnect this ${P} account before posting.`, 'reauth');
   const caption = String(body.caption || '');
@@ -477,7 +487,7 @@ async function publish(deps: Deps, D: DB, userId: string, body: Record<string, u
   let pubId = '';
   if (key) {
     const prev = (await D.select('social_publishes', `idempotency_key=eq.${encodeURIComponent(key)}&select=id,status,permalink,external_post_id,updated_at`))[0];
-    if (prev && prev.status === 'published') return json(200, { ok: true, media_id: prev.external_post_id, permalink: prev.permalink || '', already: true });
+    if (prev && prev.status === 'published') return { id: prev.external_post_id, permalink: prev.permalink || '', already: true };
     if (prev && prev.status === 'publishing' && deps.now() - Date.parse(prev.updated_at) < 10 * 60e3) throw new Fail(409, 'This post is already being published.', 'busy');
     if (prev) { await D.update('social_publishes', `id=eq.${prev.id}`, { status: 'publishing', error: null, updated_at: stamp() }); pubId = prev.id; }
     else {
@@ -493,7 +503,7 @@ async function publish(deps: Deps, D: DB, userId: string, body: Record<string, u
   try {
     const out = await PUBLISH[c.platform](deps, D, c, caption, path, !!body.ai_generated);
     await log('published', { external_post_id: out.id, permalink: out.permalink });
-    return json(200, { ok: true, media_id: out.id, permalink: out.permalink });
+    return out;
   } catch (e) {
     const f = e instanceof Fail ? e : new Fail(502, `${P} did not answer. Try again.`, 'platform');
     if (f.kind === 'reauth') await markReauth(deps, D, c, f.message);
@@ -591,6 +601,73 @@ async function liPublish(deps: Deps, D: DB, c: Conn, caption: string, path: stri
   return { id: urn, permalink: urn ? `https://www.linkedin.com/feed/update/${urn}` : '' };
 }
 
+// ---------------------------------------------------------------- server schedule
+// Called every minute by pg_cron. Publishes scheduled posts whose time has come, so posts go out
+// even when nobody has ClickSaver open. It takes no input and only does what is already due.
+const TICK_BATCH = 8;
+async function tick(deps: Deps, D: DB) {
+  const now = deps.now(), iso = new Date(now).toISOString();
+  const due = await D.select('content_items', `kind=eq.target&status=in.(scheduled,publishing)&scheduled_at=lte.${iso}&select=id,brand_id,workspace_id,data,status&order=scheduled_at.asc&limit=40`);
+  const out = { checked: due.length, published: 0, failed: 0, held: 0, skipped: 0 };
+  let done = 0;
+  for (const row of due) {
+    if (done >= TICK_BATCH) break;
+    const t = row.data || {};
+    // a post another worker started in the last 10 minutes is left alone
+    if (row.status === 'publishing' && now - Date.parse(t.publishing_since || 0) < 10 * 60e3) { out.skipped++; continue; }
+    if (!UUID.test(String(t.channel_id || ''))) { out.skipped++; continue; }
+    const c = (await D.select('social_connections', `id=eq.${t.channel_id}&select=*`))[0];
+    if (!c) { out.skipped++; continue; } // not a connected account (yet): the app holds it
+    const save = (data: Record<string, unknown>) => D.claim('content_items', `kind=eq.target&id=eq.${encodeURIComponent(row.id)}`, { data: { ...t, ...data } }).catch(() => []);
+    if (c.status !== 'active') { await save({ status: 'held', held_reason: 'channel', error_message: 'The account is paused or needs reconnecting.' }); out.held++; await settlePost(D, t.post_id); continue; }
+    // claim it: only one worker moves it from scheduled (or stale publishing) to publishing
+    const claimed = await D.claim('content_items', `kind=eq.target&id=eq.${encodeURIComponent(row.id)}&status=eq.${row.status}`,
+      { data: { ...t, status: 'publishing', publishing_since: iso, attempts: (Number(t.attempts) || 0) + 1 } });
+    if (!claimed.length) { out.skipped++; continue; }
+    done++;
+    try {
+      const post = (await D.select('content_items', `kind=eq.post&id=eq.${encodeURIComponent(String(t.post_id || ''))}&select=data`))[0]?.data;
+      if (!post) throw new Fail(404, 'The post was deleted.', 'bad_request');
+      const v = (post.variants || []).find((x: Record<string, unknown>) => x.channel_id === c.id) || {};
+      const caption = String(v.text ?? post.body ?? '');
+      const path = await imageFor(D, c, row, t, v);
+      const r = await publishConn(deps, D, c, post.created_by && UUID.test(post.created_by) ? post.created_by : null,
+        { caption, image_path: path, ai_generated: !!t.ai_image, idempotency_key: t.idempotency_key || `${t.post_id}:${c.id}`, post_id: t.post_id, target_id: row.id });
+      await save({ status: 'published', provider_post_id: r.id || null, published_url: r.permalink || null, published_at: new Date(deps.now()).toISOString(), error_message: null, error_code: null, published_by: 'server' });
+      out.published++;
+    } catch (e) {
+      const f = e instanceof Fail ? e : new Fail(502, 'The platform did not answer. Try again.', 'platform');
+      if (f.kind === 'busy') { out.skipped++; continue; }
+      await save({ status: 'failed', error_message: f.message.slice(0, 300), error_code: f.status });
+      out.failed++;
+    }
+    await settlePost(D, t.post_id);
+  }
+  return out;
+}
+// the image to publish: the copy the app prepared for this account, else the original upload
+async function imageFor(D: DB, c: Record<string, any>, row: Record<string, any>, t: Record<string, any>, v: Record<string, any>) {
+  if (t.image_path && String(t.image_path).startsWith(`${row.workspace_id}/`)) return String(t.image_path);
+  for (const id of (v.media_ids || []) as string[]) {
+    const m = (await D.select('content_items', `kind=eq.media&id=eq.${encodeURIComponent(id)}&select=data`))[0]?.data;
+    if (!m || !String(m.mime_type || '').startsWith('image/')) continue;
+    if (c.platform === 'instagram' && !/jpe?g/.test(m.mime_type)) throw new Fail(400, 'Open ClickSaver once so it can prepare this image for Instagram, or attach a JPEG.', 'bad_request');
+    return `${row.workspace_id}/${row.brand_id}/media/o-${id}`;
+  }
+  return '';
+}
+// a post's status follows its targets (same rule as the app)
+async function settlePost(D: DB, postId: unknown) {
+  if (!postId) return;
+  const pid = encodeURIComponent(String(postId));
+  const ts = (await D.select('content_items', `kind=eq.target&data->>post_id=eq.${pid}&select=status`)).map((x: { status: string }) => x.status).filter((x: string) => x !== 'cancelled');
+  if (!ts.length) return;
+  const st = ts.every((x: string) => x === 'published') ? 'published' : ts.includes('failed') ? 'failed' : ts.includes('publishing') ? 'publishing'
+    : ts.includes('scheduled') ? 'scheduled' : ts.includes('held') ? 'held' : ts.includes('published') ? 'published' : 'scheduled';
+  const p = (await D.select('content_items', `kind=eq.post&id=eq.${pid}&select=data`))[0];
+  if (p && p.data.status !== st) await D.claim('content_items', `kind=eq.post&id=eq.${pid}`, { data: { ...p.data, status: st } }).catch(() => []);
+}
+
 async function check(deps: Deps, D: DB, userId: string, body: Record<string, unknown>) {
   const c = await connectionFor(D, userId, body.connection_id, ['owner', 'admin', 'editor']);
   if (c.status === 'revoked') throw new Fail(409, 'This account was disconnected.', 'reauth');
@@ -656,6 +733,7 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
     let body: Record<string, unknown>;
     try { const raw = await req.text(); if (raw.length > 20000) throw new Error(); body = JSON.parse(raw); } catch { return json(400, { error: { message: 'The request was not valid.' } }); }
     if (body.action === 'status') return json(200, { ...switchedOn(deps), redirect_uri: igRedirectUri(deps), redirect_uris: Object.fromEntries(['instagram', 'facebook', 'linkedin', 'x'].map((p) => [p, redirectUri(deps, p)])) });
+    if (body.action === 'tick') return json(200, await tick(deps, D));
     const token = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
     const user = token ? await D.user(token) : null;
     if (!user) throw new Fail(401, 'Sign in again to continue.', 'auth');
