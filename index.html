@@ -3623,46 +3623,46 @@ A.imgUse=async t=>{const S=IMGS();const b=cur.brand;if(!S.res)return;setBusy(t,t
  catch(e){S.err=e.message;imgRender()}finally{setBusy(t,false)}};
 /* ================= Landing v3: pastel, one scroll-driven film ("a post is born") =================
    Overrides pageLanding/landingMount from js7. Signed-out visitors see this at #/ (home). */
-const LP_IMG='https://i.postimg.cc/';
+const postSrc=k=>(window.CS_POSTS&&window.CS_POSTS[k])||`/assets/posts/${k}.webp`;
 const LP_BIZ={
  skincare:{chip:'Skincare brands',name:'Skincare brand',what:'A skincare brand making gentle, barrier-first routines for sensitive skin.',look:'Minimal',goal:'More sales',idea:'The skin barrier brief',
-  img:{src:LP_IMG+'ydVQwxDg/Medspa-Instagram-Post-ideas-Skincare.jpg',word:'The skin barrier brief',r:'4/5'},
+  img:{src:postSrc('skincare'),word:'The skin barrier brief',r:'4/5'},
   cap:{instagram:'The skin barrier brief 🧴 Tight, dry or stinging skin is often a barrier asking for help. Save this for the routine that calms it.',
    facebook_page:'Our new skin barrier brief is here: the simple signs your barrier needs support, and the three steps we recommend to calm it.',
    x:'Tight, dry, stinging? Your skin barrier might need a break. Our quick brief 👇',
    linkedin_page:'We put together a plain-language brief on skin barrier health, the topic our customers ask us about most.'}},
  clinic:{chip:'Clinics',name:'Aesthetics clinic',what:'A dermatology and aesthetics clinic offering skin treatments and consultations.',look:'Educational',goal:'More bookings',idea:'Microneedling for acne scars',
-  img:{src:LP_IMG+'NMgJWFKy/Microneedling-is-one-of-the-most-effective-ways-to.jpg',word:'Microneedling for acne scars',r:'4/5'},
+  img:{src:postSrc('clinic'),word:'Microneedling for acne scars',r:'4/5'},
   cap:{instagram:'Microneedling for acne scars ✨ It encourages collagen and can soften scarring and texture over a course of sessions. Book a consultation to see if it suits you.',
    facebook_page:'Thinking about treatment for acne scars? Here’s how microneedling works, what a course looks like and how to book a free consultation.',
    x:'How microneedling helps with acne scars, in one picture ✨',
    linkedin_page:'Patient education matters. This week we’re explaining microneedling for acne scars: how it works and who it suits.'}},
  streetwear:{chip:'Streetwear',name:'Streetwear label',what:'An independent streetwear label releasing small, limited drops.',look:'Funky',goal:'More sales',idea:'The New Era drop',
-  img:{src:LP_IMG+'1t9CLX88/Streetwear-New-Collection-Social-Media-Ad-Design.jpg',word:'The New Era collection',r:'4/5'},
+  img:{src:postSrc('streetwear'),word:'The New Era collection',r:'4/5'},
   cap:{instagram:'THE NEW ERA is live 🖤 Heavyweight hoodies, relaxed denim, limited run. Shop now through the link in bio.',
    facebook_page:'Our New Era collection just dropped: heavyweight hoodies, relaxed denim and statement pieces, in limited numbers.',
    x:'The New Era drop is live. Limited run, no restocks 🖤',
    linkedin_page:'Today we launched The New Era, our biggest collection yet, designed and produced in small batches.'}},
  creator:{chip:'Creators',name:'Creator account',what:'A creator sharing daily life, style and honest reviews with a growing community.',look:'Funky',goal:'More followers',idea:'Hello to new followers',
-  img:{src:LP_IMG+'C1FPW5Rk/hey-new-people-i-m-soubh-%28yes-the-same-iamsoubh.jpg',word:'Hello post for new followers',r:'4/5'},
+  img:{src:postSrc('creator'),word:'Hello post for new followers',r:'4/5'},
   cap:{instagram:'Hey new people 👋 Here’s who I am, what I post and why you might want to stick around. Save this so you can find me again.',
    facebook_page:'Lots of new faces this week, so here’s a proper hello: what I share, when I post and how to say hi back.',
    x:'New here? Hi 👋 Quick intro on who I am and what I post.',
    linkedin_page:'A short introduction for everyone who found me this month: what I create, who it’s for and what’s coming next.'}},
  restaurant:{chip:'Restaurants',name:'Restaurant & bar',what:'An evening restaurant and bar built for long dinners and good company.',look:'Aesthetic',goal:'More visits',idea:'Evenings worth remembering',
-  img:{src:LP_IMG+'mDbX0kPH/typography.jpg',word:'Moments: evenings at the restaurant',r:'9/16'},
+  img:{src:postSrc('restaurant'),word:'Moments: evenings at the restaurant',r:'9/16'},
   cap:{instagram:'Some evenings you remember for years 🌙 Tables for tonight are open. Book through the link in bio.',
    facebook_page:'Long dinners, low light and good company. We still have tables this weekend. Book online or give us a call.',
    x:'Tables open tonight. Come make a moment 🌙',
    linkedin_page:'Planning a team dinner? Our private room seats up to a long table of colleagues. Ask us about group menus.'}},
  fashion:{chip:'Fashion retail',name:'Fashion store',what:'A fashion retailer with denim and everyday essentials, in store and online.',look:'Minimal',goal:'More sales',idea:'Denim crafted with precision',
-  img:{src:LP_IMG+'TwR7Z1K1/WAYS-TO-WEAR-COLLECTION-2026-https-waystowear-ru.jpg',word:'Denim crafted with precision',r:'9/16'},
+  img:{src:postSrc('fashion'),word:'Denim crafted with precision',r:'9/16'},
   cap:{instagram:'Denim, crafted with precision 👖 Two new fits from the 2026 collection: vintage wash and dark stone. In store and online.',
    facebook_page:'Meet two new fits from our 2026 denim collection. Try them on in store this week or order online.',
    x:'Two new denim fits just landed 👖 Vintage wash or dark stone?',
    linkedin_page:'Our 2026 denim range focuses on fewer, better-made fits. Here are the first two.'}},
  agency:{chip:'Agencies',name:'Content agency',what:'A creative agency producing content and campaigns for many client brands.',look:'Educational',goal:'More leads',idea:'Your brand deserves better content',
-  img:{src:LP_IMG+'bJzCKrZb/Your-brand-deserves-better-content-And-this-is.jpg',word:'Your brand deserves better content',r:'4/5'},
+  img:{src:postSrc('agency'),word:'Your brand deserves better content',r:'4/5'},
   cap:{instagram:'Your brand deserves better content. And this is where that begins. DM us “content” for a free audit 💬',
    facebook_page:'Most brands don’t need more content, they need better content. We’re opening a few slots for free content audits this month.',
    x:'Your brand deserves better content. Free audits this month 💬',
@@ -3678,7 +3678,7 @@ const LP={type:'skincare',playing:false};
 const lpB=()=>LP_BIZ[LP.type];
 
 /* the image every post shares: a small still life drawn in the business's colours */
-function lpArt(B,cls=''){const c=B.img;return `<img class="lp-art ${cls}${c.r==='9/16'?' tall':''}" src="${c.src}" alt="${h(c.word)}, an example ${h(B.chip.toLowerCase())} post" loading="lazy" decoding="async" referrerpolicy="no-referrer">`}
+function lpArt(B,cls=''){const c=B.img;return `<img class="lp-art ${cls}${c.r==='9/16'?' tall':''}" src="${c.src}" alt="${h(c.word)}, an example ${h(B.chip.toLowerCase())} post" loading="lazy" decoding="async">`}
 
 function lpFilm(){const B=lpB();
  const typed=(s,a,b,cls='')=>`<span class="lp-typed ${cls}" data-full="${h(s)}" data-a="${a}" data-b="${b}">${h(s)}</span>`;
@@ -3913,7 +3913,7 @@ const LP_WORDS=['clinics','creators','streetwear labels','restaurants','fashion 
 
 function lpCard(k,i){const B=LP_BIZ[k];const [st,c]=LP_STATUS[i%LP_STATUS.length];const p=LP_PL[i%4][0];
  return `<figure class="lw-card"><div class="lw-top">${platIcon(p,22)}<b>${h(B.name)}</b><span class="lw-st ${c}">${st}</span></div>
- <div class="lw-img"><img src="${B.img.src}" alt="${h(B.img.word)}, an example ${h(B.chip.toLowerCase())} post" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+ <div class="lw-img"><img src="${B.img.src}" alt="${h(B.img.word)}, an example ${h(B.chip.toLowerCase())} post" loading="lazy" decoding="async"></div>
  <figcaption>${h(B.cap.instagram.slice(0,78))}…</figcaption></figure>`}
 
 function lpWall(){const row=(ks,off)=>{const set=ks.map((k,i)=>lpCard(k,i+off)).join('');return set+set};
@@ -3938,7 +3938,7 @@ const LP_TOUR=[
  {k:'lib',t:'Media library',d:'Your photos and every AI image in one place, tagged and ready to reuse.'},
  {k:'brand',t:'Brands and clients',d:'Switch between brands in one click. Each keeps its own brief, voice, team and calendar.'},
  {k:'res',t:'Results',d:'A weekly summary in plain words: what people liked, and what Pip will do more of.'}];
-const lpTh=(k,cls='')=>`<img class="${cls}" src="${LP_BIZ[k].img.src}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`;
+const lpTh=(k,cls='')=>`<img class="${cls}" src="${LP_BIZ[k].img.src}" alt="" loading="lazy" decoding="async">`;
 function lpTourPanels(){const K=LP_KEYS;const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
  const cal=`<div class="tp tp-cal" data-k="cal"><div class="tp-bar"><b>This week</b><span class="tp-pill">All platforms</span></div>
   <div class="tc-grid">${days.map((d,i)=>`<div class="tc-day"><small>${d}</small>${[0,1].map(j=>{const n=(i*2+j)%7;if((i+j)%3===2)return '';return `<div class="tc-post${i===1&&j===0?' mv':''}">${lpTh(K[n])}${platIcon(LP_PL[(i+j)%4][0],14)}<span>${LP_PL[(i+j)%4][2]}</span></div>`}).join('')}</div>`).join('')}</div><span class="tp-cur c-cal" aria-hidden="true"></span></div>`;
@@ -3995,7 +3995,7 @@ A.ltTab=t=>{LP.tourHold=true;ltShow(+t.dataset.i)};
 {const lt=A.lpType;A.lpType=(t,e)=>{if(e&&e.isTrusted)LP.userPicked=true;return lt(t,e)}}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.lp-pick button'))LP.userPicked=true},true);
 /* if an example image can't load (blocked or offline), show a soft tile instead of alt text */
-document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&/postimg\.cc/.test(t.src))t.classList.add('img-x')},true);
+document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&/assets\/posts\/|data:image\/webp/.test(t.src))t.classList.add('img-x')},true);
 /* ================= Boot ================= */
 load();
 recomputeAll();
