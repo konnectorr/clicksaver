@@ -1070,6 +1070,176 @@ html.intro-on,html.intro-on body{overflow:hidden}
 @media (max-width:600px){.ci-logo{flex-direction:column;gap:10px}}
 @media (prefers-reduced-motion:reduce){.cs-intro{display:none}}
 </style>
+<style>
+/* ===== real post images ===== */
+img.lp-art{display:block;width:100%;height:100%;object-fit:cover;background:#ECE8F5}
+img.lp-art.tall{object-position:center 40%}
+.lp-hart.swap img{animation:lpSwap .6s cubic-bezier(.2,.8,.2,1)}
+img.lp-art.paint{clip-path:inset(0 calc((1 - clamp(0,var(--t)*1.6,1))*100%) 0 0 round 0)}
+@media (max-width:600px){.lp-pick{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-20px;padding:2px 20px 6px}
+ .lp-pick::-webkit-scrollbar{display:none}.lp-pick>span{flex:none;align-self:center}.lp-pick button{flex:none;width:auto;padding:0 16px}}
+
+/* ===== every kind of business ===== */
+.lp-wall{padding:clamp(72px,10vw,130px) 0 clamp(56px,8vw,100px);overflow:hidden}
+.lw-head{max-width:1160px;margin:0 auto;padding:0 clamp(20px,5vw,48px);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.8fr);gap:24px 48px;align-items:end}
+.lw-head h2{margin:0;font-size:clamp(38px,5vw,70px);line-height:.98;font-weight:780;letter-spacing:-.045em}
+.lw-head p{margin:0;font-size:18px;line-height:1.55;color:var(--ink2);max-width:46ch}
+.lw-rot{position:relative;display:inline-grid;vertical-align:top;color:var(--ink)}
+.lw-rot span{grid-area:1/1;white-space:nowrap;opacity:0;transform:translateY(.55em);filter:blur(6px);transition:opacity .6s,transform .7s cubic-bezier(.2,.8,.2,1),filter .6s;background:linear-gradient(180deg,transparent 62%,var(--lilac) 62% 90%,transparent 90%)}
+.lw-rot span.on{opacity:1;transform:none;filter:none}
+.lw-rot span.out{opacity:0;transform:translateY(-.5em);filter:blur(6px)}
+.lw-rows{margin-top:clamp(40px,6vw,64px);display:flex;flex-direction:column;gap:22px;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.lw-row{display:flex;gap:22px;width:max-content;animation:lwMove var(--d) linear infinite}
+.lw-row.rev{animation-direction:reverse}
+.lw-rows:hover .lw-row{animation-play-state:paused}
+@keyframes lwMove{to{transform:translateX(calc(-50% - 11px))}}
+.lw-card{margin:0;width:250px;flex:none;background:#fff;border-radius:22px;padding:12px;box-shadow:0 30px 60px -34px rgba(66,46,140,.35),inset 0 0 0 1px var(--line);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.lw-card:hover{transform:translateY(-6px) rotate(-.6deg)}
+.lw-top{display:flex;align-items:center;gap:8px;padding:2px 2px 10px;font-size:13px}
+.lw-top b{flex:1;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lw-st{font-size:11.5px;font-weight:650;padding:4px 9px;border-radius:999px;background:#EFE9FF;white-space:nowrap}
+.lw-st.ok{background:#D9F2E5}.lw-st.wait{background:#FFF1C2}.lw-st.sch{background:#E4F0FF}
+.lw-img{aspect-ratio:4/5;border-radius:14px;overflow:hidden;background:#ECE8F5}
+.lw-img img{width:100%;height:100%;object-fit:cover;display:block}
+.lw-card figcaption{font-size:13px;line-height:1.4;color:var(--ink2);padding:10px 2px 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lw-note{max-width:1160px;margin:14px auto 0;padding:0 clamp(20px,5vw,48px);font-size:13px;color:var(--ink2)}
+.lw-scale{max-width:1160px;margin:clamp(56px,7vw,88px) auto 0;padding:0 clamp(20px,5vw,48px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.lw-tier{background:var(--bg);border-radius:28px;padding:28px 26px 26px;position:relative;overflow:hidden}
+.lw-tier h3{margin:22px 0 8px;font-size:26px;font-weight:760;letter-spacing:-.035em}
+.lw-tier p{margin:0 0 16px;font-size:16px;line-height:1.5;color:var(--ink2)}
+.lw-tier ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.lw-tier li{font-size:13.5px;font-weight:600;background:#fff;border-radius:999px;padding:7px 12px}
+.lw-stack{position:relative;height:96px}
+.lw-stack i{position:absolute;left:calc(var(--j)*30px);top:calc(var(--j)*4px);width:72px;height:90px;border-radius:14px;background:#fff center/cover;box-shadow:0 10px 24px -12px rgba(35,33,58,.45),0 0 0 3px #fff;transform:rotate(calc((var(--j) - 2)*4deg))}
+.lp-wall.seen .lw-stack i{animation:lwDeal .8s calc(var(--j)*.08s + var(--k)*.15s) cubic-bezier(.3,1.4,.5,1) both}
+@keyframes lwDeal{from{transform:translateX(-30px) rotate(-14deg) scale(.6);opacity:0}}
+
+/* ===== product tour ===== */
+.lp-tour{max-width:1240px;margin:0 auto;padding:clamp(72px,10vw,130px) clamp(20px,5vw,48px)}
+.lt-head{max-width:720px;margin-bottom:clamp(32px,5vw,56px)}
+.lt-head h2{margin:0 0 14px;font-size:clamp(36px,5vw,64px);line-height:1;font-weight:780;letter-spacing:-.045em}
+.lt-head p{margin:0;font-size:18px;color:var(--ink2)}
+.lt-wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:clamp(20px,3vw,40px);align-items:start}
+.lt-tabs{display:flex;flex-direction:column;gap:6px}
+.lt-tabs button{position:relative;text-align:left;font:inherit;color:var(--ink);background:none;border:0;border-radius:18px;padding:16px 18px 18px;cursor:pointer;overflow:hidden;transition:background .3s}
+.lt-tabs button b{display:block;font-size:19px;font-weight:720;letter-spacing:-.02em}
+.lt-tabs button span{display:block;font-size:15px;line-height:1.45;color:var(--ink2);max-height:0;opacity:0;transition:max-height .45s,opacity .3s,margin .3s}
+.lt-tabs button.on{background:#fff;box-shadow:0 20px 40px -30px rgba(66,46,140,.4),inset 0 0 0 1px var(--line)}
+.lt-tabs button.on span{max-height:90px;opacity:1;margin-top:6px}
+.lt-tabs button:hover:not(.on){background:rgba(255,255,255,.6)}
+.lt-tabs button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.lt-prog{position:absolute;left:18px;right:18px;bottom:8px;height:3px;border-radius:3px;background:var(--line);opacity:0}
+.lt-tabs button.on .lt-prog{opacity:1}
+.lt-tabs button.on .lt-prog::after{content:'';position:absolute;inset:0;border-radius:inherit;background:var(--ink);transform-origin:left;animation:ltProg 6s linear both}
+@keyframes ltProg{from{transform:scaleX(0)}}
+.lt-win{background:#fff;border-radius:24px;box-shadow:0 50px 90px -50px rgba(66,46,140,.45),inset 0 0 0 1px var(--line);overflow:hidden}
+.lt-chrome{display:flex;align-items:center;gap:7px;padding:12px 16px;border-bottom:1px solid var(--line);background:#FBFAFE}
+.lt-chrome i{width:11px;height:11px;border-radius:50%;background:#E3DFEF}.lt-chrome i:first-child{background:#FFC9B5}.lt-chrome i:nth-child(2){background:#FFEFA6}.lt-chrome i:nth-child(3){background:#BDEBD6}
+.lt-chrome span{margin-left:10px;font-size:12.5px;color:var(--ink2);background:#fff;border-radius:999px;padding:4px 12px;box-shadow:inset 0 0 0 1px var(--line)}
+.lt-app{display:grid;grid-template-columns:64px 1fr;min-height:460px}
+.lt-side{display:flex;flex-direction:column;align-items:center;gap:12px;padding:14px 0;border-right:1px solid var(--line);background:#FBFAFE}
+.lt-side .pip{width:34px;height:36px;margin-bottom:8px}
+.lt-side svg:not(.pip){width:38px;height:38px;padding:9px;border-radius:12px;fill:none;stroke:var(--ink2);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:background .3s,stroke .3s}
+.lt-win[data-on=cal] .lt-side .cal,.lt-win[data-on=apr] .lt-side .apr,.lt-win[data-on=lib] .lt-side .lib,.lt-win[data-on=brand] .lt-side .brand,.lt-win[data-on=res] .lt-side .res{background:#EFE9FF;stroke:var(--ink)}
+.lt-main{position:relative;padding:18px;min-width:0}
+.tp{position:absolute;inset:18px;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1),visibility 0s .35s}
+.tp.on{opacity:1;visibility:visible;transform:none;transition:opacity .45s,transform .55s cubic-bezier(.2,.8,.2,1)}
+.tp-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.tp-bar>b{font-size:17px;font-weight:720;letter-spacing:-.02em}
+.tp-pill{font-size:12.5px;font-weight:650;padding:6px 11px;border-radius:999px;background:#EFE9FF}.tp-pill.wait{background:#FFF1C2}.tp-pill.ok{background:#D9F2E5}
+.tp-cur{position:absolute;width:22px;height:22px;z-index:5;pointer-events:none;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 2l15 10-7 1.5L8.5 21z' fill='%2323213A' stroke='%23fff' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E");filter:drop-shadow(0 4px 6px rgba(0,0,0,.2));opacity:0}
+/* calendar */
+.tc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.tc-day{background:#FBFAFE;border-radius:14px;padding:8px 6px;min-height:330px;display:flex;flex-direction:column;gap:8px;box-shadow:inset 0 0 0 1px var(--line)}
+.tc-day small{font-size:12px;font-weight:650;color:var(--ink2);text-align:center}
+.tc-post{position:relative;background:#fff;border-radius:10px;padding:4px;box-shadow:0 8px 16px -12px rgba(35,33,58,.4),inset 0 0 0 1px var(--line);display:grid;grid-template-columns:auto 1fr;gap:4px;align-items:center;font-size:11px;font-weight:600}
+.tc-post img{grid-column:1/-1;width:100%;aspect-ratio:1;object-fit:cover;border-radius:7px}
+.tp-cal.on .tc-post{animation:tpIn .5s both}.tp-cal.on .tc-day:nth-child(n) .tc-post{animation-delay:calc(var(--d,0)*1s)}
+.tp-cal.on .tc-post.mv{animation:tcMove 4.2s 1s cubic-bezier(.6,0,.2,1) both;z-index:3}
+@keyframes tcMove{0%,18%{transform:none}30%{transform:translateY(-6px) rotate(-3deg) scale(1.06);box-shadow:0 20px 30px -14px rgba(35,33,58,.5)}62%{transform:translate(calc(200% + 16px),-6px) rotate(2deg) scale(1.06)}75%,100%{transform:translate(calc(200% + 16px),0)}}
+.tp-cal.on .c-cal{animation:curCal 4.2s 1s cubic-bezier(.6,0,.2,1) both}
+@keyframes curCal{0%{opacity:0;left:60%;top:80%}12%{opacity:1;left:22%;top:20%}18%,30%{left:22%;top:20%}62%{left:51%;top:19%}75%{left:51%;top:20%;opacity:1}100%{left:51%;top:20%;opacity:0}}
+/* approvals */
+.ta-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.ta-list li{display:grid;grid-template-columns:72px 1fr 30px;gap:14px;align-items:center;background:#FBFAFE;border-radius:16px;padding:10px;box-shadow:inset 0 0 0 1px var(--line)}
+.ta-list img{width:72px;height:88px;object-fit:cover;border-radius:10px}
+.ta-list b{font-size:15px}.ta-list p{margin:3px 0 6px;font-size:13px;line-height:1.4;color:var(--ink2)}.ta-list span{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600}
+.ta-ok{width:28px;height:28px}.ta-ok circle{fill:#E3DFEF;transition:fill .3s}.ta-ok path{fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:16;stroke-dashoffset:16}
+.tp-apr.on li{animation:tpIn .5s calc(var(--k)*.1s) both}
+.tp-apr.on .ta-ok circle{animation:okFill .3s calc(2.4s + var(--k)*.22s) both}.tp-apr.on .ta-ok path{animation:okDraw .35s calc(2.5s + var(--k)*.22s) both}
+@keyframes okFill{to{fill:#3BB77E}}@keyframes okDraw{to{stroke-dashoffset:0}}
+.ta-btns{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+.ta-btns .lp-btn{min-height:44px;font-size:15px;padding:0 20px}
+.tp-apr.on .ta-press{animation:press .3s 2.2s both}
+@keyframes press{50%{transform:scale(.93)}}
+.tp-apr.on .c-apr{animation:curApr 3.4s .4s cubic-bezier(.6,0,.2,1) both}
+@keyframes curApr{0%{opacity:0;left:40%;top:30%}20%{opacity:1}55%,70%{left:88%;top:90%}100%{left:88%;top:90%;opacity:0}}
+/* library */
+.tl-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tl-new,.tl-it{position:relative;aspect-ratio:4/5;border-radius:14px;overflow:hidden}
+.tl-new{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;font-size:13px;font-weight:650;padding:10px;background:linear-gradient(120deg,#EFE9FF,#E4F0FF,#FFE9E1,#EFE9FF);background-size:300% 100%;animation:tlShim 4s linear infinite}
+.tl-new svg{width:30px;height:30px;fill:#FFC9B5;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
+@keyframes tlShim{to{background-position:300% 0}}
+.tl-it img{width:100%;height:100%;object-fit:cover;display:block}
+.tl-it i{position:absolute;left:8px;bottom:8px;font-style:normal;font-size:11.5px;font-weight:650;background:rgba(255,255,255,.92);border-radius:999px;padding:4px 9px}
+.tp-lib.on .tl-it{animation:tpPop .5s calc(var(--k)*.07s) cubic-bezier(.3,1.4,.5,1) both}
+.tp-lib.on .c-lib{animation:curLib 4s .6s ease-in-out both}
+@keyframes curLib{0%{opacity:0;left:70%;top:80%}15%{opacity:1}40%{left:12%;top:24%}60%{left:12%;top:24%}85%{left:62%;top:66%;opacity:1}100%{opacity:0;left:62%;top:66%}}
+/* brands */
+.tb-sw{display:flex;align-items:center;gap:10px;padding:6px 12px 6px 6px;border-radius:999px;background:#FBFAFE;box-shadow:inset 0 0 0 1px var(--line)}
+.tb-sw svg{width:18px;height:18px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.tb-av{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none}
+.tb-menu{position:relative;z-index:2;width:min(340px,100%);background:#fff;border-radius:18px;padding:6px;box-shadow:0 30px 60px -30px rgba(35,33,58,.45),inset 0 0 0 1px var(--line);transform-origin:top left}
+.tb-row{display:grid;grid-template-columns:30px 1fr;column-gap:10px;align-items:center;padding:7px 8px;border-radius:12px}
+.tb-row .tb-av{grid-row:span 2}.tb-row b{font-size:14px}.tb-row small{font-size:12px;color:var(--ink2)}
+.tp-brand.on .tb-menu{animation:tbMenu 4.6s .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes tbMenu{0%{opacity:0;transform:scale(.92) translateY(-8px)}10%,64%{opacity:1;transform:none}74%,100%{opacity:0;transform:scale(.96) translateY(-6px)}}
+.tp-brand.on .tb-row.pick{animation:tbPick 4.6s .3s both}
+@keyframes tbPick{0%,40%{background:transparent}48%,70%{background:#EFE9FF}}
+.tb-ws{position:absolute;left:0;right:0;top:64px;display:flex;align-items:center;gap:16px;padding:18px;border-radius:18px;background:#E1F5EA;opacity:0}
+.tb-ws img{width:84px;height:104px;object-fit:cover;border-radius:12px}.tb-ws b{font-size:18px}.tb-ws p{margin:4px 0 0;font-size:14px;color:var(--ink2)}
+.tp-brand.on .tb-ws{animation:tbWs .6s 3.6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes tbWs{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.tp-brand.on .c-brand{animation:curBrand 3.6s .5s ease-in-out both}
+@keyframes curBrand{0%{opacity:0;left:60%;top:70%}18%{opacity:1;left:30%;top:52%}58%{left:30%;top:52%}66%{left:30%;top:53%}90%{opacity:1}100%{opacity:0;left:30%;top:53%}}
+/* results */
+.tr-body{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tr-chart{display:flex;align-items:flex-end;gap:14px;height:300px;padding:18px;border-radius:18px;background:#FBFAFE;box-shadow:inset 0 0 0 1px var(--line)}
+.tr-col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px}
+.tr-col i{width:100%;height:calc(var(--h)*75%);border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,#C9B8F5,#BFDCFB);transform-origin:bottom}
+.tr-col small{font-size:11.5px;font-weight:600;color:var(--ink2)}
+.tp-res.on .tr-col i{animation:trGrow .9s calc(.2s + var(--k)*.12s) cubic-bezier(.2,.8,.2,1) both}
+@keyframes trGrow{from{transform:scaleY(0)}}
+.tr-sum{display:flex;flex-direction:column;gap:12px}
+.tr-sum p{margin:0;font-size:15px;line-height:1.5;background:#FFF5D3;border-radius:16px;padding:14px 16px}
+.tr-sum p:nth-child(2){background:#E1F5EA}
+.tr-th{width:100%;flex:1;min-height:0;max-height:120px;object-fit:cover;border-radius:16px}
+.tp-res.on .tr-sum>*{animation:tpIn .5s calc(.6s + var(--i,0)*.15s) both}
+@keyframes tpIn{from{opacity:0;transform:translateY(10px)}}
+@keyframes tpPop{from{opacity:0;transform:scale(.85)}}
+.lt-more{margin:clamp(40px,5vw,64px) 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.lt-more div{padding-top:16px;border-top:1.5px solid var(--line)}
+.lt-more dt{font-weight:720;font-size:17px;margin-bottom:6px}.lt-more dd{margin:0;color:var(--ink2);font-size:15px;line-height:1.5}
+
+@media (max-width:900px){
+ .lw-head{grid-template-columns:1fr}.lw-scale{grid-template-columns:1fr}
+ .lt-wrap{grid-template-columns:1fr}
+ .lt-tabs{flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:6px;margin:0 -20px;padding:0 20px 4px}
+ .lt-tabs::-webkit-scrollbar{display:none}
+ .lt-tabs button{flex:none;padding:12px 16px 16px}.lt-tabs button b{font-size:16px}.lt-tabs button span{display:none}
+ .lt-more{grid-template-columns:1fr 1fr}
+}
+@media (max-width:600px){
+ .lw-card{width:200px}
+ .lt-app{grid-template-columns:1fr;min-height:500px}.lt-side{display:none}
+ .tc-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.tc-day:nth-child(n+5){display:none}
+ .tl-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .tr-body{grid-template-columns:1fr}.tr-chart{height:200px}.tr-th{display:none}
+ .lt-more{grid-template-columns:1fr}
+ .tp-cal.on .tc-post.mv{animation:none}
+}
+@media (prefers-reduced-motion:reduce){.lw-row{animation:none}.lw-rows{overflow-x:auto}.tp-cur{display:none}.tp *{animation:none!important}.lt-tabs button.on .lt-prog::after{animation:none}.lw-rot span{transition:none}}
+</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>window.CLICKSAVER_CONFIG={supabaseUrl:'https://edszexhtytbklehuvpfl.supabase.co',supabaseKey:'sb_publishable_pSaLr2Y7nCjvkGo9Ub43Ow_s3bN9fPH'};</script>
 <script>
@@ -3452,31 +3622,50 @@ A.imgUse=async t=>{const S=IMGS();const b=cur.brand;if(!S.res)return;setBusy(t,t
  catch(e){S.err=e.message;imgRender()}finally{setBusy(t,false)}};
 /* ================= Landing v3: pastel, one scroll-driven film ("a post is born") =================
    Overrides pageLanding/landingMount from js7. Signed-out visitors see this at #/ (home). */
+const LP_IMG='https://i.postimg.cc/';
 const LP_BIZ={
- cafe:{chip:'Café',name:'Juniper Café',what:'A neighbourhood café with slow mornings, oat flat whites and cardamom buns baked at 6am.',look:'Aesthetic',goal:'More visits',idea:'Cardamom buns are back',
-  img:{bg:'#FFE3D6',sun:'#FFC9B5',arch:'#F7D9C9',a:'#C98F6E',b:'#F2EAD8',word:'Fresh at 7'},
-  cap:{instagram:'Cardamom buns are back ☕ Baked at 6, usually gone by 10. Come early this weekend. #JuniperCafe #slowmornings',
-   facebook_page:'Good news for early risers: cardamom buns are back on the counter from Saturday. We bake one tray at 6am, so come by before they’re gone.',
-   x:'Cardamom buns are back. One tray, baked at 6am. First come, first served ☕',
-   linkedin_page:'Small batch, big demand: our cardamom buns return this Saturday. Limited daily runs keep quality high and mornings busy.'}},
- salon:{chip:'Hair salon',name:'Willow Hair Studio',what:'A calm, two-chair studio known for warm colour work and long consultations.',look:'Minimal',goal:'More bookings',idea:'Autumn colour week',
-  img:{bg:'#F1E9FF',sun:'#D9C9FF',arch:'#E8DDFF',a:'#B0764F',b:'#FFE3CC',word:'Colour week'},
-  cap:{instagram:'Copper, honey and soft auburn 🍂 Autumn colour week starts Monday. Book through the link in our bio. #WillowHair #autumnhair',
-   facebook_page:'Autumn colour week starts Monday! Warm coppers and honey tones, plus a free gloss with every colour booking. Spaces go fast, so book early.',
-   x:'Autumn colour week starts Monday 🍂 Free gloss with every colour booking.',
-   linkedin_page:'This month our colourists focus on warm autumn tones. Seasonal weeks help us plan stock and give clients something to look forward to.'}},
- shop:{chip:'Clothing shop',name:'Fern & Fable',what:'An independent clothing shop for easy, natural-fibre pieces that last.',look:'Aesthetic',goal:'More sales',idea:'The linen drop',
-  img:{bg:'#E2F4EA',sun:'#BDEBD6',arch:'#D3EEDF',a:'#7FA38C',b:'#F4EFE2',word:'New linen'},
-  cap:{instagram:'Our linen drop just landed 🌿 Breezy shirts and wide trousers in sage, oat and sky. In store and online. #FernAndFable',
-   facebook_page:'The new linen collection is here! Twelve pieces in sage, oat and sky, all made to layer. Pop in this week to try them on.',
-   x:'New linen just landed 🌿 Sage, oat and sky. In store and online now.',
-   linkedin_page:'Our new linen collection lands today: twelve pieces designed to layer through the season, in three soft colours.'}},
- studio:{chip:'Pilates studio',name:'Northside Pilates',what:'A small reformer and mat studio with classes for complete beginners.',look:'Educational',goal:'More sign-ups',idea:'Saturday beginner class',
-  img:{bg:'#E2EEFF',sun:'#BFDCFB',arch:'#D4E6FD',a:'#6F8FC9',b:'#FFF1BF',word:'Start Saturday'},
-  cap:{instagram:'New to Pilates? Saturday 9am is for you 🧘 Small group, slow pace, mats provided. Link in bio. #NorthsidePilates',
-   facebook_page:'We’re starting a Saturday 9am beginner class! Small groups, a gentle pace and all equipment provided. Bring a friend and a water bottle.',
-   x:'Beginner Pilates, Saturdays 9am. Small group, mats provided 🧘',
-   linkedin_page:'We’re opening a Saturday beginner class to make Pilates easier to start. Small groups help new members build good habits from week one.'}}};
+ skincare:{chip:'Skincare brands',name:'Skincare brand',what:'A skincare brand making gentle, barrier-first routines for sensitive skin.',look:'Minimal',goal:'More sales',idea:'The skin barrier brief',
+  img:{src:LP_IMG+'ydVQwxDg/Medspa-Instagram-Post-ideas-Skincare.jpg',word:'The skin barrier brief',r:'4/5'},
+  cap:{instagram:'The skin barrier brief 🧴 Tight, dry or stinging skin is often a barrier asking for help. Save this for the routine that calms it.',
+   facebook_page:'Our new skin barrier brief is here: the simple signs your barrier needs support, and the three steps we recommend to calm it.',
+   x:'Tight, dry, stinging? Your skin barrier might need a break. Our quick brief 👇',
+   linkedin_page:'We put together a plain-language brief on skin barrier health, the topic our customers ask us about most.'}},
+ clinic:{chip:'Clinics',name:'Aesthetics clinic',what:'A dermatology and aesthetics clinic offering skin treatments and consultations.',look:'Educational',goal:'More bookings',idea:'Microneedling for acne scars',
+  img:{src:LP_IMG+'NMgJWFKy/Microneedling-is-one-of-the-most-effective-ways-to.jpg',word:'Microneedling for acne scars',r:'4/5'},
+  cap:{instagram:'Microneedling for acne scars ✨ It encourages collagen and can soften scarring and texture over a course of sessions. Book a consultation to see if it suits you.',
+   facebook_page:'Thinking about treatment for acne scars? Here’s how microneedling works, what a course looks like and how to book a free consultation.',
+   x:'How microneedling helps with acne scars, in one picture ✨',
+   linkedin_page:'Patient education matters. This week we’re explaining microneedling for acne scars: how it works and who it suits.'}},
+ streetwear:{chip:'Streetwear',name:'Streetwear label',what:'An independent streetwear label releasing small, limited drops.',look:'Funky',goal:'More sales',idea:'The New Era drop',
+  img:{src:LP_IMG+'1t9CLX88/Streetwear-New-Collection-Social-Media-Ad-Design.jpg',word:'The New Era collection',r:'4/5'},
+  cap:{instagram:'THE NEW ERA is live 🖤 Heavyweight hoodies, relaxed denim, limited run. Shop now through the link in bio.',
+   facebook_page:'Our New Era collection just dropped: heavyweight hoodies, relaxed denim and statement pieces, in limited numbers.',
+   x:'The New Era drop is live. Limited run, no restocks 🖤',
+   linkedin_page:'Today we launched The New Era, our biggest collection yet, designed and produced in small batches.'}},
+ creator:{chip:'Creators',name:'Creator account',what:'A creator sharing daily life, style and honest reviews with a growing community.',look:'Funky',goal:'More followers',idea:'Hello to new followers',
+  img:{src:LP_IMG+'C1FPW5Rk/hey-new-people-i-m-soubh-%28yes-the-same-iamsoubh.jpg',word:'Hello post for new followers',r:'4/5'},
+  cap:{instagram:'Hey new people 👋 Here’s who I am, what I post and why you might want to stick around. Save this so you can find me again.',
+   facebook_page:'Lots of new faces this week, so here’s a proper hello: what I share, when I post and how to say hi back.',
+   x:'New here? Hi 👋 Quick intro on who I am and what I post.',
+   linkedin_page:'A short introduction for everyone who found me this month: what I create, who it’s for and what’s coming next.'}},
+ restaurant:{chip:'Restaurants',name:'Restaurant & bar',what:'An evening restaurant and bar built for long dinners and good company.',look:'Aesthetic',goal:'More visits',idea:'Evenings worth remembering',
+  img:{src:LP_IMG+'mDbX0kPH/typography.jpg',word:'Moments: evenings at the restaurant',r:'9/16'},
+  cap:{instagram:'Some evenings you remember for years 🌙 Tables for tonight are open. Book through the link in bio.',
+   facebook_page:'Long dinners, low light and good company. We still have tables this weekend. Book online or give us a call.',
+   x:'Tables open tonight. Come make a moment 🌙',
+   linkedin_page:'Planning a team dinner? Our private room seats up to a long table of colleagues. Ask us about group menus.'}},
+ fashion:{chip:'Fashion retail',name:'Fashion store',what:'A fashion retailer with denim and everyday essentials, in store and online.',look:'Minimal',goal:'More sales',idea:'Denim crafted with precision',
+  img:{src:LP_IMG+'TwR7Z1K1/WAYS-TO-WEAR-COLLECTION-2026-https-waystowear-ru.jpg',word:'Denim crafted with precision',r:'9/16'},
+  cap:{instagram:'Denim, crafted with precision 👖 Two new fits from the 2026 collection: vintage wash and dark stone. In store and online.',
+   facebook_page:'Meet two new fits from our 2026 denim collection. Try them on in store this week or order online.',
+   x:'Two new denim fits just landed 👖 Vintage wash or dark stone?',
+   linkedin_page:'Our 2026 denim range focuses on fewer, better-made fits. Here are the first two.'}},
+ agency:{chip:'Agencies',name:'Content agency',what:'A creative agency producing content and campaigns for many client brands.',look:'Educational',goal:'More leads',idea:'Your brand deserves better content',
+  img:{src:LP_IMG+'bJzCKrZb/Your-brand-deserves-better-content-And-this-is.jpg',word:'Your brand deserves better content',r:'4/5'},
+  cap:{instagram:'Your brand deserves better content. And this is where that begins. DM us “content” for a free audit 💬',
+   facebook_page:'Most brands don’t need more content, they need better content. We’re opening a few slots for free content audits this month.',
+   x:'Your brand deserves better content. Free audits this month 💬',
+   linkedin_page:'Better content beats more content. We’re offering a limited number of free content audits for growing brands this month.'}}};
 const LP_CH=[
  {k:'brief',l:'Brief',bg:'#EFE9FF',t:'Tell it about your business once.',d:'A few questions: what you do, the look you like, how often to post and what you want more of. That becomes the brief behind every post.'},
  {k:'write',l:'Write',bg:'#E4F0FF',t:'It writes every post.',d:'One idea becomes four posts: an Instagram caption, a chatty Facebook update, a short X post and a LinkedIn post, each in the right voice and length.'},
@@ -3484,20 +3673,11 @@ const LP_CH=[
  {k:'approve',l:'Approve',bg:'#FFF5D3',t:'You approve in one tap.',d:'One email a day. Approve everything, ask for a rewrite with a note, or switch on full autopilot and skip this step.'},
  {k:'publish',l:'Publish',bg:'#E1F5EA',t:'It posts on time.',d:'Each post goes out at a good hour for its platform, and tomorrow’s plan learns from what people liked today.'}];
 const LP_PL=[['instagram','Instagram','18:00'],['facebook_page','Facebook','12:30'],['x','X','9:00'],['linkedin_page','LinkedIn','10:30']];
-const LP={type:'cafe',playing:false};
+const LP={type:'skincare',playing:false};
 const lpB=()=>LP_BIZ[LP.type];
 
 /* the image every post shares: a small still life drawn in the business's colours */
-function lpArt(B,cls=''){const c=B.img;return `<svg class="lp-art ${cls}" viewBox="0 0 400 500" role="img" aria-label="Illustration for ${h(B.name)}: ${h(c.word)}">
- <rect width="400" height="500" fill="${c.bg}" class="a0"/>
- <circle cx="292" cy="132" r="74" fill="${c.sun}" class="a1"/>
- <path d="M70 500V250a130 130 0 0 1 260 0v250z" fill="${c.arch}" class="a2"/>
- <ellipse cx="200" cy="430" rx="150" ry="26" fill="${c.a}" opacity=".18" class="a3"/>
- <path d="M140 420c-6-62 14-110 60-122 46 12 66 60 60 122z" fill="${c.a}" class="a4"/>
- <circle cx="200" cy="300" r="34" fill="${c.b}" class="a5"/>
- <path d="M262 420c0-34 18-58 44-64 8 30 0 52-20 64z" fill="${c.b}" class="a6"/>
- <text x="36" y="86" class="a7" font-family="Bricolage Grotesque, system-ui, sans-serif" font-size="40" font-weight="700" fill="#23213A">${h(c.word)}</text>
-</svg>`}
+function lpArt(B,cls=''){const c=B.img;return `<img class="lp-art ${cls}${c.r==='9/16'?' tall':''}" src="${c.src}" alt="${h(c.word)}, an example ${h(B.chip.toLowerCase())} post" loading="lazy" decoding="async" referrerpolicy="no-referrer">`}
 
 function lpFilm(){const B=lpB();
  const typed=(s,a,b,cls='')=>`<span class="lp-typed ${cls}" data-full="${h(s)}" data-a="${a}" data-b="${b}">${h(s)}</span>`;
@@ -3541,7 +3721,7 @@ function pageLanding(){const plans=D.plans||[];try{sessionStorage.setItem('cs-in
  <main id="main">
  <section class="lp-hero">
   <div class="lp-hl"><h1 class="lp-h1"><span>Social media</span> <span>that runs itself.</span></h1>
-   <p class="lp-lead">ClickSaver plans, writes, illustrates and publishes your posts on Instagram, Facebook, X and LinkedIn. You approve them in one tap, or let it run on autopilot.</p>
+   <p class="lp-lead">From a single clinic to an agency running dozens of client brands, ClickSaver plans, writes, designs and publishes your posts on Instagram, Facebook, X and LinkedIn. You approve in one tap, or let it run on autopilot.</p>
    <div class="lp-cta"><a class="lp-btn solid big" href="#signup">Start free trial</a><button class="lp-btn ghost big" data-a="lpWatch">Watch it work</button></div>
    <div class="lp-pick" role="radiogroup" aria-label="See it for a business like yours"><span>See it for</span>${Object.entries(LP_BIZ).map(([k,b])=>`<button role="radio" aria-checked="${k===LP.type}" class="${k===LP.type?'on':''}" data-a="lpType" data-t="${k}">${b.chip}</button>`).join('')}</div>
   </div>
@@ -3609,7 +3789,7 @@ A.lpType=t=>{if(LP.type===t.dataset.t)return;LP.type=t.dataset.t;const y=scrollY
  scrollTo(0,y);LP.frame?.()};
 
 /* ---------- sign-in / sign-up: same pastel world as the landing page ---------- */
-{const pa=pageAuth;pageAuth=mode=>{const s=pa(mode);const a=s.indexOf('<aside class="auth-l v2">');if(a<0)return s;const b=s.indexOf('</aside>',a)+8;const B=LP_BIZ.cafe;const up=mode==='up';
+{const pa=pageAuth;pageAuth=mode=>{const s=pa(mode);const a=s.indexOf('<aside class="auth-l v2">');if(a<0)return s;const b=s.indexOf('</aside>',a)+8;const B=LP_BIZ.skincare;const up=mode==='up';
  const aside=`<aside class="auth-l lp-auth"><a class="lp-logo" href="#" aria-label="ClickSaver home">${pipSVG('pip-logo')}<span>clicksaver</span></a>
  <div class="la-mid"><h1>${up?'Your socials, handled from tomorrow.':'Good to see you again.'}</h1><p>${up?'Answer a few questions about your business. Your first posts are ready to approve by morning.':'Your posts, calendar and results are waiting in your workspace.'}</p>
  <div class="la-post" aria-hidden="true"><div class="lp-ph">${platIcon('instagram',24)}<b>${h(B.name)}</b></div><div class="lp-hart">${lpArt(B)}</div><div class="la-pl">${LP_PL.map(([p])=>platIcon(p,26)).join('')}<span>Posted to all four</span></div></div></div>
@@ -3725,6 +3905,94 @@ const INTRO={on:false};
 })();
 /* hold the hero's own entrance until the reveal has finished */
 {const lm=lpMount;lpMount=()=>{lm();if(INTRO.on)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(INTRO.on)$('.lp')?.classList.remove('ready')}))}}
+/* ===== Landing v4 additions: every kind of business, how it scales, and a live product tour ===== */
+const LP_KEYS=Object.keys(LP_BIZ);
+const LP_STATUS=[['Posted','ok'],['Scheduled 18:00','sch'],['Waiting for you','wait'],['Posted','ok'],['Scheduled 10:30','sch'],['Posted','ok'],['Scheduled 12:30','sch']];
+const LP_WORDS=['clinics','creators','streetwear labels','restaurants','fashion stores','skincare brands','agencies'];
+
+function lpCard(k,i){const B=LP_BIZ[k];const [st,c]=LP_STATUS[i%LP_STATUS.length];const p=LP_PL[i%4][0];
+ return `<figure class="lw-card"><div class="lw-top">${platIcon(p,22)}<b>${h(B.name)}</b><span class="lw-st ${c}">${st}</span></div>
+ <div class="lw-img"><img src="${B.img.src}" alt="${h(B.img.word)}, an example ${h(B.chip.toLowerCase())} post" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+ <figcaption>${h(B.cap.instagram.slice(0,78))}…</figcaption></figure>`}
+
+function lpWall(){const row=(ks,off)=>{const set=ks.map((k,i)=>lpCard(k,i+off)).join('');return set+set};
+ const a=LP_KEYS,b=[...LP_KEYS].reverse();
+ return `<section class="lp-wall" aria-labelledby="lw-h">
+ <div class="lw-head"><h2 id="lw-h">One autopilot for<br><span class="lw-rot" aria-live="off">${LP_WORDS.map((w,i)=>`<span class="${i?'':'on'}">${w}</span>`).join('')}</span></h2>
+  <p>Seven very different businesses, one way of working. Every post below was planned, captioned and scheduled the same way, each in its own brand’s voice and look.</p></div>
+ <div class="lw-rows"><div class="lw-row" style="--d:70s">${row(a,0)}</div><div class="lw-row rev" style="--d:80s">${row(b,3)}</div></div>
+ <p class="lw-note">Example posts shown for illustration.</p>
+ <div class="lw-scale">
+  ${[['One business','You and one brand. Pip plans the week, you approve from your phone over coffee.',['1 brand','Daily approval email','Autopilot when you’re ready'],'#EFE9FF'],
+     ['Growing team','Bring in your team with roles, so drafts, approvals and publishing each have an owner.',['Team seats','Roles and approvals','Shared media library'],'#E4F0FF'],
+     ['Agencies and multi-location','Run every client or branch from one workspace, each with its own brief, voice and calendar.',['Many brands, one login','Client approval links','White-label reports'],'#FFE9E1']]
+   .map(([t,d,li,bg],i)=>`<div class="lw-tier" style="--bg:${bg};--k:${i}"><div class="lw-stack" aria-hidden="true">${Array.from({length:i===0?1:i===1?3:6},(_,j)=>`<i style="--j:${j};background-image:url('${LP_BIZ[LP_KEYS[(j+i*2)%LP_KEYS.length]].img.src}')"></i>`).join('')}</div>
+     <h3>${t}</h3><p>${d}</p><ul>${li.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}
+ </div></section>`}
+
+/* ---------- product tour: an app window that shows each part working ---------- */
+const LP_TOUR=[
+ {k:'cal',t:'Calendar',d:'Every platform on one week view. Drag a post to another day and it reschedules itself.'},
+ {k:'apr',t:'Approvals',d:'Tomorrow’s posts arrive in one list. Approve all, edit a caption, or ask for a redo with a note.'},
+ {k:'lib',t:'Media library',d:'Your photos and every AI image in one place, tagged and ready to reuse.'},
+ {k:'brand',t:'Brands and clients',d:'Switch between brands in one click. Each keeps its own brief, voice, team and calendar.'},
+ {k:'res',t:'Results',d:'A weekly summary in plain words: what people liked, and what Pip will do more of.'}];
+const lpTh=(k,cls='')=>`<img class="${cls}" src="${LP_BIZ[k].img.src}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`;
+function lpTourPanels(){const K=LP_KEYS;const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+ const cal=`<div class="tp tp-cal" data-k="cal"><div class="tp-bar"><b>This week</b><span class="tp-pill">All platforms</span></div>
+  <div class="tc-grid">${days.map((d,i)=>`<div class="tc-day"><small>${d}</small>${[0,1].map(j=>{const n=(i*2+j)%7;if((i+j)%3===2)return '';return `<div class="tc-post${i===1&&j===0?' mv':''}">${lpTh(K[n])}${platIcon(LP_PL[(i+j)%4][0],14)}<span>${LP_PL[(i+j)%4][2]}</span></div>`}).join('')}</div>`).join('')}</div><span class="tp-cur c-cal" aria-hidden="true"></span></div>`;
+ const apr=`<div class="tp tp-apr" data-k="apr"><div class="tp-bar"><b>Ready for tomorrow</b><span class="tp-pill wait">3 posts</span></div>
+  <ul class="ta-list">${[K[0],K[2],K[6]].map((k,i)=>`<li style="--k:${i}">${lpTh(k)}<div><b>${h(LP_BIZ[k].name)}</b><p>${h(LP_BIZ[k].cap.instagram.slice(0,70))}…</p><span>${platIcon(LP_PL[i][0],14)} ${LP_PL[i][1]}, ${LP_PL[i][2]}</span></div><svg class="ta-ok" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M7 12.5l3.2 3.2L17 9"/></svg></li>`).join('')}</ul>
+  <div class="ta-btns"><span class="lp-btn ghost">Redo one</span><span class="lp-btn solid ta-press">Approve all</span></div><span class="tp-cur c-apr" aria-hidden="true"></span></div>`;
+ const lib=`<div class="tp tp-lib" data-k="lib"><div class="tp-bar"><b>Media library</b><span class="tp-pill">${K.length} images</span></div>
+  <div class="tl-grid"><div class="tl-new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 5.4L20 10l-5.8 1.6L12 17l-2.2-5.4L4 10l5.8-1.6z"/></svg><span>Create image with AI</span></div>${K.map((k,i)=>`<div class="tl-it" style="--k:${i}">${lpTh(k)}<i>${h(LP_BIZ[k].chip)}</i></div>`).join('')}</div><span class="tp-cur c-lib" aria-hidden="true"></span></div>`;
+ const brand=`<div class="tp tp-brand" data-k="brand"><div class="tp-bar"><div class="tb-sw">${lpTh(K[1],'tb-av')}<b>Aesthetics clinic</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></div><span class="tp-pill">${K.length} brands</span></div>
+  <div class="tb-menu">${K.map((k,i)=>`<div class="tb-row${i===3?' pick':''}" style="--k:${i}">${lpTh(k,'tb-av')}<b>${h(LP_BIZ[k].name)}</b><small>${h(LP_BIZ[k].look)} · ${h(LP_BIZ[k].goal)}</small></div>`).join('')}</div>
+  <div class="tb-ws">${lpTh(K[3])}<div><b>Creator account</b><p>Brief, voice, team and calendar switched.</p></div></div><span class="tp-cur c-brand" aria-hidden="true"></span></div>`;
+ const res=`<div class="tp tp-res" data-k="res"><div class="tp-bar"><b>This week, in plain words</b><span class="tp-pill ok">Weekly summary</span></div>
+  <div class="tr-body"><div class="tr-chart">${LP_PL.map(([p,l],i)=>`<div class="tr-col"><i style="--h:${[.62,.48,.36,.8][i]};--k:${i}"></i>${platIcon(p,18)}<small>${l}</small></div>`).join('')}</div>
+  <div class="tr-sum"><p><b>What worked:</b> posts that taught something got the most saves.</p><p><b>Next week:</b> Pip will plan more how-to posts and keep your best posting times.</p>${lpTh(K[1],'tr-th')}</div></div></div>`;
+ return cal+apr+lib+brand+res}
+function lpTour(){return `<section class="lp-tour" id="lp-tour" aria-labelledby="lt-h">
+ <div class="lt-head"><h2 id="lt-h">Running it takes minutes a week.</h2><p>Everything lives in one calm workspace. Here’s what you’ll actually do.</p></div>
+ <div class="lt-wrap"><div class="lt-tabs" role="tablist" aria-label="Product tour">${LP_TOUR.map((s,i)=>`<button role="tab" id="lt-t${i}" aria-controls="lt-win" aria-selected="${i===0}" class="${i?'':'on'}" data-a="ltTab" data-i="${i}"><b>${s.t}</b><span>${s.d}</span><i class="lt-prog" aria-hidden="true"></i></button>`).join('')}</div>
+  <div class="lt-win" id="lt-win" role="tabpanel" aria-labelledby="lt-t0" data-on="cal"><div class="lt-chrome" aria-hidden="true"><i></i><i></i><i></i><span>app.clicksaver.org</span></div>
+   <div class="lt-app"><nav class="lt-side" aria-hidden="true">${pipSVG('lt-pip')}${['M4 5h16v14H4zM4 9h16','M5 12l4 4 10-10','M4 5h16v14H4zM8 14l3-3 5 5','M12 4a4 4 0 110 8 4 4 0 010-8zM5 20c1-4 13-4 14 0','M5 19V10M12 19V5M19 19v-6'].map((d,i)=>`<svg class="${['cal','apr','lib','brand','res'][i]}" viewBox="0 0 24 24"><path d="${d}"/></svg>`).join('')}</nav>
+    <div class="lt-main">${lpTourPanels()}</div></div></div></div>
+ <dl class="lt-more">${[['Brand brief','Change your style or goals any time; tomorrow’s posts follow.'],['Post something different','Tell it about today’s news and it works it into the plan.'],['Autopilot','Skip approvals entirely once you trust the posts.'],['Four platforms','Instagram, Facebook, X and LinkedIn from one place.']].map(([t,d])=>`<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl></section>`}
+
+LP.tour=0;
+function ltShow(i){LP.tour=i;const w=$('#lt-win');if(!w)return;const s=LP_TOUR[i];w.dataset.on=s.k;w.setAttribute('aria-labelledby','lt-t'+i);
+ $$('.lt-tabs [role=tab]').forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-selected',j===i);const pg=b.querySelector('.lt-prog');pg.style.animation='none';void pg.offsetWidth;pg.style.animation=''});
+ $$('.tp',w).forEach(p=>{const on=p.dataset.k===s.k;p.classList.toggle('on',false);if(on){void p.offsetWidth;p.classList.add('on')}})}
+A.ltTab=t=>{LP.tourHold=true;ltShow(+t.dataset.i)};
+
+/* put the new sections into the page */
+{const pl=pageLanding;pageLanding=()=>{let s=pl();
+ const a=s.indexOf('<section class="lp-more">'),b=s.indexOf('</section>',a)+10;
+ if(a>0)s=s.slice(0,a)+lpTour()+s.slice(b);
+ s=s.replace('<section class="lp-film"',lpWall()+'<section class="lp-film"');
+ s=s.replace('<button data-a="lpGo" data-k="lp-film">How it works</button>','<button data-a="lpGo" data-k="lp-film">How it works</button><button data-a="lpGo" data-k="lp-tour">Features</button>');
+ s=s.replace("['Do I need to be on social media every day?'","['Who is ClickSaver for?','Any business that should be posting but has better things to do: clinics, salons, restaurants, shops, fashion and skincare brands, creators, coaches and local services. Agencies use it to run many client brands from one workspace.'],['Do I need to be on social media every day?'");
+ return s}}
+
+{const lm=lpMount;lpMount=()=>{lm();
+ {const w=$('.lp-wall');if(w){const o=new IntersectionObserver(es=>{if(es[0].isIntersecting){w.classList.add('seen');o.disconnect()}},{threshold:.2});o.observe(w);onCleanup(()=>o.disconnect())}}
+ // rotating industry word
+ if(!REDUCED()){let wi=0;const rot=setInterval(()=>{const sp=$$('.lw-rot span');if(!sp.length)return;sp[wi].classList.remove('on');sp[wi].classList.add('out');const o=sp[wi];setTimeout(()=>o.classList.remove('out'),700);wi=(wi+1)%sp.length;sp[wi].classList.add('on')},2200);onCleanup(()=>clearInterval(rot))}
+ // product tour: auto-advance while visible, unless someone picked a tab
+ ltShow(0);LP.tourHold=false;let vis=false;
+ const io=new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&!LP.tourHold)ltShow(LP.tour)},{threshold:.35});const tw=$('#lt-win');if(tw)io.observe(tw);
+ const tick=setInterval(()=>{if(vis&&!LP.tourHold&&!REDUCED())ltShow((LP.tour+1)%LP_TOUR.length)},6000);
+ $('.lt-wrap')?.addEventListener('pointerenter',()=>{LP.tourPause=true});
+ onCleanup(()=>{clearInterval(tick);io.disconnect()});
+ // hero: cycle through businesses until the visitor picks one
+ LP.userPicked=false;
+ if(!REDUCED()){const hc=setInterval(()=>{if(LP.userPicked||INTRO.on)return;const hero=$('.lp-hero');if(!hero)return;const r=hero.getBoundingClientRect();if(r.bottom<80||r.top>innerHeight)return;
+   const i=(LP_KEYS.indexOf(LP.type)+1)%LP_KEYS.length;const btn=$(`.lp-pick button[data-t="${LP_KEYS[i]}"]`);if(btn){A.lpType(btn);const pk=btn.parentElement;if(pk.scrollWidth>pk.clientWidth)pk.scrollTo({left:btn.offsetLeft-pk.clientWidth/2+btn.offsetWidth/2,behavior:'smooth'})}},4200);onCleanup(()=>clearInterval(hc))}
+}}
+{const lt=A.lpType;A.lpType=(t,e)=>{if(e&&e.isTrusted)LP.userPicked=true;return lt(t,e)}}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.lp-pick button'))LP.userPicked=true},true);
 /* ================= Boot ================= */
 load();
 recomputeAll();
