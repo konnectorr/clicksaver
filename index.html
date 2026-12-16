@@ -1411,7 +1411,7 @@ function defaultPlans(){return [
  {id:'starter',name:'Starter',price:19,currency:'USD',interval:'month',limits:{brands:1,channels:4,posts:60,ai:100,images:15,seats:1,storage:5e9,white_label:false,autopilot:false,client_links:false,history_days:30},blurb:'One business posting on its own.'},
  {id:'pro',name:'Growth',price:49,currency:'USD',interval:'month',limits:{brands:3,channels:12,posts:300,ai:500,images:60,seats:3,storage:25e9,white_label:false,autopilot:true,client_links:true,history_days:365},blurb:'Autopilot and approvals for a growing business or small team.'},
  {id:'agency',name:'Premium',price:149,currency:'USD',interval:'month',limits:{brands:15,channels:60,posts:1500,ai:2000,images:250,seats:10,storage:1e11,white_label:true,autopilot:true,client_links:true,history_days:0},blurb:'Agencies and multi-location brands, with white-label client pages.'}]}
-function load(){try{const s=localStorage.getItem(KEY);D=s?JSON.parse(s):blankDb()}catch(e){D=blankDb()}const b=blankDb();for(const k in b)if(D[k]===undefined)D[k]=b[k]}
+function load(){try{const s=localStorage.getItem(KEY);D=s?JSON.parse(s):blankDb()}catch(e){D=blankDb()}const b=blankDb();for(const k in b)if(D[k]===undefined)D[k]=b[k];D.plans=defaultPlans()}
 let saveWarned=false;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){if(!saveWarned){saveWarned=true;toast('Could not save in this browser','Storage is full or blocked. Changes will be lost on reload.','dan')}}}
 window.addEventListener('storage',e=>{if(e.key===KEY){load();render()}});
@@ -4246,6 +4246,12 @@ if(REMOTE){
  api.createApprovalLink=function(){if(!feat('client_links'))throw upsell('Client approval links');return _al(...arguments)};
  const _card=autopilotCard;
  autopilotCard=function(b){const html=_card(b);return feat('autopilot')?html:html.replace('<h2>Autopilot</h2>','<h2>Autopilot</h2><span class="pill" style="margin-left:8px">Growth and Premium</span>')+'<p class="tiny mut" style="margin-top:8px">On Starter, posts wait for your approval. Upgrade to let ClickSaver plan the month and publish on its own.</p>'};
+}
+/* plans are not user data: always start from the current list, then the database's (anyone may read plans) */
+{
+ if(typeof sb!=='undefined'&&sb){sb.from('plans').select('id,name,price,currency,billing_interval,blurb,limits,sort').order('sort').then(({data,error})=>{
+  if(error||!data||!data.length||!D)return;D.plans=data.map(p=>({id:p.id,name:p.name,price:p.price==null?null:+p.price,currency:p.currency,interval:p.billing_interval,blurb:p.blurb,limits:p.limits}));
+  if(!D.session||/^#?$|^#lp/.test(location.hash))render()}).catch(()=>{})}
 }
 /* ================= Boot ================= */
 load();
