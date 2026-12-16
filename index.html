@@ -868,6 +868,7 @@ html.no-fa .plogo .fai+.lfb,html.no-fa .ptile .fai+.lfb{display:block}
 .lp-price thead th b{display:block;font-size:18px;font-weight:700;margin-bottom:6px}
 .lp-pr{font-size:26px;font-weight:750;letter-spacing:-.02em}.lp-pr small{font-size:14px;font-weight:500;color:var(--ink2)}
 .lp-soon{font-size:15px;font-weight:600;color:var(--ink2)}
+.lp-yr{display:block;font-size:12px;font-weight:500;color:var(--ink2);margin-top:4px;letter-spacing:0}
 .lp-price tbody th{font-weight:500;color:var(--ink2)}
 .lp-price tbody tr:last-child>*{border-bottom:0}
 .lp-price thead th:nth-child(4),.lp-price tbody td:nth-child(4){background:color-mix(in srgb,var(--lilac) 22%,transparent)}
@@ -1406,10 +1407,10 @@ const KEY='cs-db-v1';
 let D;
 function blankDb(){return {v:1,users:[],session:null,workspaces:[],members:[],invitations:[],brands:[],brains:{},brainVersions:[],channels:[],groups:[],posts:[],revisions:[],targets:[],approvals:[],approvalLinks:[],comments:[],shortLinks:[],clicks:[],media:[],renditions:[],folders:[],audit:[],notifications:[],notifPrefs:{},aiUsage:[],strategies:[],strategyChanges:[],snapshots:[],postMetrics:[],inbox:[],savedReplies:[],reports:[],brandProfiles:{},agenda:[],plans:defaultPlans(),flags:{demo:true,announcement:''}}}
 function defaultPlans(){return [
- {id:'trial',name:'Free trial',price:null,currency:'USD',interval:'14 days',limits:{brands:1,channels:3,posts:30,ai:200,images:20,seats:1,storage:1e9,white_label:false},blurb:'Everything you need to try the full loop.'},
- {id:'starter',name:'Starter',price:null,currency:'USD',interval:'month',limits:{brands:1,channels:5,posts:120,ai:1000,images:90,seats:2,storage:5e9,white_label:false},blurb:'One brand, posting every day.'},
- {id:'pro',name:'Pro',price:null,currency:'USD',interval:'month',limits:{brands:5,channels:25,posts:600,ai:5000,images:400,seats:5,storage:5e10,white_label:false},blurb:'Several brands and a small team.'},
- {id:'agency',name:'Agency',price:null,currency:'USD',interval:'month',limits:{brands:50,channels:250,posts:5000,ai:30000,images:3000,seats:25,storage:5e11,white_label:true},blurb:'Client workspaces, viewers and white-label reports.'}]}
+ {id:'trial',name:'Free trial',price:null,currency:'USD',interval:'14 days',limits:{brands:1,channels:3,posts:30,ai:40,images:5,seats:1,storage:1e9,white_label:false,autopilot:true,client_links:true,history_days:30},blurb:'Try the whole loop free for 14 days. No card needed.'},
+ {id:'starter',name:'Starter',price:19,currency:'USD',interval:'month',limits:{brands:1,channels:4,posts:60,ai:100,images:15,seats:1,storage:5e9,white_label:false,autopilot:false,client_links:false,history_days:30},blurb:'One business posting on its own.'},
+ {id:'pro',name:'Growth',price:49,currency:'USD',interval:'month',limits:{brands:3,channels:12,posts:300,ai:500,images:60,seats:3,storage:25e9,white_label:false,autopilot:true,client_links:true,history_days:365},blurb:'Autopilot and approvals for a growing business or small team.'},
+ {id:'agency',name:'Premium',price:149,currency:'USD',interval:'month',limits:{brands:15,channels:60,posts:1500,ai:2000,images:250,seats:10,storage:1e11,white_label:true,autopilot:true,client_links:true,history_days:0},blurb:'Agencies and multi-location brands, with white-label client pages.'}]}
 function load(){try{const s=localStorage.getItem(KEY);D=s?JSON.parse(s):blankDb()}catch(e){D=blankDb()}const b=blankDb();for(const k in b)if(D[k]===undefined)D[k]=b[k]}
 let saveWarned=false;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){if(!saveWarned){saveWarned=true;toast('Could not save in this browser','Storage is full or blocked. Changes will be lost on reload.','dan')}}}
@@ -2679,11 +2680,11 @@ PAGES['app-reports']=()=>{const b=cur.brand;if(!b)return ph('Analytics','Reports
  <div class="row" style="margin-top:auto"><button class="btn sm" data-nav="report-${r.share_token}">${ic('eye',14)} Open</button><button class="btn sm" data-a="repShare" data-id="${r.id}">${ic('link',14)} Share link</button><button class="btn sm" data-a="repDownload" data-id="${r.id}">${ic('download',14)} Download</button>${can('content')?`<span class="sp"></span><button class="btn ghost icon sm" data-a="repDlg" data-id="${r.id}" aria-label="Edit">${ic('edit',16)}</button><button class="btn ghost icon sm" data-a="repDel" data-id="${r.id}" aria-label="Delete">${ic('trash',16)}</button>`:''}</div>
  ${r.frequency!=='none'&&!ENV.email.configured?`<p class="tiny mut">Scheduled delivery waits for the email provider; the share link works now.</p>`:''}</div>`).join('')}</div>`
  :`<div class="card">${empty('file','No reports yet','Pick sections, add your agency’s logo and colours, and share a read-only link with your client.',can('content')?`<button class="btn pri" data-a="repDlg">New report</button>`:'')}</div>`)+
- (!wl?`<p class="tiny mut" style="margin-top:14px">White-label branding is part of the Agency plan.</p>`:'')};
+ (!wl?`<p class="tiny mut" style="margin-top:14px">White-label branding is part of the Premium plan.</p>`:'')};
 A.repDlg=t=>{const r=t?.dataset?.id?D.reports.find(x=>x.id===t.dataset.id):null;const wl=planOf(cur.ws).limits.white_label;
  openDlg(`${dlgHead(r?'Edit report':'New report')}<form class="dlg-b" data-sub="repSave" data-id="${r?.id||''}"><div class="field"><label for="r-n">Name</label><input class="in" id="r-n" name="name" maxlength="120" value="${h(r?.name||'Monthly performance')}" required></div>
  <div class="field"><span class="lbl">Sections</span><div class="grid2" style="gap:6px">${REPORT_SECTIONS.map(([k,l])=>`<label class="chk"><input type="checkbox" name="sec" value="${k}" ${!r||r.sections.includes(k)?'checked':''}>${l}</label>`).join('')}</div></div>
- <div class="grid2"><div class="field"><label for="r-bn">Agency name ${wl?'':'<span class="mut">(Agency plan)</span>'}</label><input class="in" id="r-bn" name="bname" maxlength="80" value="${h(r?.branding?.name||'')}" ${wl?'':'disabled'}></div><div class="field"><label for="r-bc">Brand colour</label><input class="in" id="r-bc" name="bcolor" type="color" value="${h(r?.branding?.color||'#8B6CFF')}" style="padding:4px" ${wl?'':'disabled'}></div></div>
+ <div class="grid2"><div class="field"><label for="r-bn">Agency name ${wl?'':'<span class="mut">(Premium plan)</span>'}</label><input class="in" id="r-bn" name="bname" maxlength="80" value="${h(r?.branding?.name||'')}" ${wl?'':'disabled'}></div><div class="field"><label for="r-bc">Brand colour</label><input class="in" id="r-bc" name="bcolor" type="color" value="${h(r?.branding?.color||'#8B6CFF')}" style="padding:4px" ${wl?'':'disabled'}></div></div>
  <div class="grid2"><div class="field"><label for="r-f">Email delivery</label><select class="in" id="r-f" name="frequency">${[['none','Don’t send'],['weekly','Weekly'],['monthly','Monthly']].map(([k,l])=>`<option value="${k}" ${r?.frequency===k?'selected':''}>${l}</option>`).join('')}</select></div><div class="field"><label for="r-to">Recipients</label><input class="in" id="r-to" name="to" placeholder="client@company.com, ..." value="${h(r?.recipients?.join(', ')||'')}"></div></div>
  <div class="row" style="justify-content:flex-end"><button class="btn" type="button" data-a="closeDlg">Cancel</button><button class="btn pri">Save report</button></div></form>`,{cls:'wide'})};
 SUB.repSave=f=>{need('content');const d=formData(f);const sec=$$('input[name=sec]:checked',f).map(i=>i.value);if(!sec.length)return fieldErr(f,'Pick at least one section.');let to=[];try{to=(d.to||'').split(',').map(s=>s.trim()).filter(Boolean).map(V.email)}catch(e){return fieldErr(f,e.message)}
@@ -3747,9 +3748,9 @@ function lpFilm(){const B=lpB();
 
 function pageLanding(){const plans=D.plans||[];try{sessionStorage.setItem('cs-intro','1')}catch(e){}
  onMount(lpMount);const B=lpB();
- const price=p=>p.price!=null?`$${Number(p.price).toLocaleString()}<small>/mo</small>`:(p.id==='trial'?'Free<small> for 14 days</small>':'<span class="lp-soon">Price soon</span>');
+ const price=p=>p.price!=null?`$${Number(p.price).toLocaleString()}<small>/mo</small><span class="lp-yr">$${Math.round(p.price*10/12)}/mo billed yearly</span>`:(p.id==='trial'?'Free<small> for 14 days</small>':'<span class="lp-soon">Price soon</span>');
  const lim=(p,k,f=x=>x)=>p.limits&&p.limits[k]!=null?f(p.limits[k]):'—';
- const rows=[['Brands',p=>lim(p,'brands')],['Social accounts',p=>lim(p,'channels')],['Posts a month',p=>lim(p,'posts',x=>x.toLocaleString())],['AI writing credits',p=>lim(p,'ai',x=>x.toLocaleString())],['AI images',p=>lim(p,'images',x=>x.toLocaleString())],['Team seats',p=>lim(p,'seats')],['White-label reports',p=>p.limits?.white_label?'Yes':'No']];
+ const rows=[['Brands',p=>lim(p,'brands')],['Social accounts',p=>lim(p,'channels')],['Posts a month',p=>lim(p,'posts',x=>x.toLocaleString())],['AI writing credits',p=>lim(p,'ai',x=>x.toLocaleString())],['AI images',p=>lim(p,'images',x=>x.toLocaleString())],['Team seats',p=>lim(p,'seats')],['Media storage',p=>lim(p,'storage',x=>Math.round(x/1e9)+' GB')],['Results history',p=>p.limits?.history_days==null?'—':p.limits.history_days===0?'Unlimited':p.limits.history_days>=365?'12 months':p.limits.history_days+' days'],['Autopilot: AI plans and posts the week',p=>p.limits?.autopilot?'Yes':'No'],['Client approval links',p=>p.limits?.client_links?'Yes':'No'],['White-label reports and client pages',p=>p.limits?.white_label?'Yes':'No'],['Support',p=>p.limits?.white_label?'Priority, same day':p.limits?.autopilot&&p.id!=='trial'?'Email, 1 working day':'Email']];
  return `<div class="lp">
  <header class="lp-h"><a class="lp-logo" href="#" aria-label="ClickSaver home"><span class="lp-mark" aria-hidden="true"></span>ClickSaver</a>
   <nav aria-label="Sections"><button data-a="lpGo" data-k="lp-film">How it works</button><button data-a="lpGo" data-k="lp-price">Pricing</button><button data-a="lpGo" data-k="lp-faq">Questions</button></nav>
@@ -3770,7 +3771,7 @@ function pageLanding(){const plans=D.plans||[];try{sessionStorage.setItem('cs-in
  <section class="lp-price" id="lp-price"><h2>Start free. Upgrade when it’s working for you.</h2>
   <div class="lp-tw"><table><caption class="sr">Plans and what each includes</caption><thead><tr><th scope="col"><span class="sr">Feature</span></th>${plans.map(p=>`<th scope="col"><b>${h(p.name)}</b><span class="lp-pr">${price(p)}</span></th>`).join('')}</tr></thead>
    <tbody>${rows.map(([l,f])=>`<tr><th scope="row">${l}</th>${plans.map(p=>`<td>${f(p)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
-  <p class="lp-note">Every account starts on the free trial. No card needed.</p></section>
+  <p class="lp-note">Every account starts on the free trial. No card needed. Pay yearly and get two months free. Prices in US dollars.</p></section>
  <section class="lp-faq" id="lp-faq"><h2>Questions people ask</h2>
   ${[['Do I need to be on social media every day?','No. Answer the set-up questions once. ClickSaver plans and writes each day’s posts and, if you choose autopilot, publishes them without you.'],
    ['Which platforms does it post to?','Instagram, Facebook, X and LinkedIn. Instagram needs a Business or Creator account, which is free to switch to in the Instagram app.'],
@@ -4232,6 +4233,19 @@ if(REMOTE){
  api.retryTarget=tid=>{need('schedule');const t=D.targets.find(x=>x.id===tid);if(!t)throw new ApiErr(404,'Job not found.');api.post(t.post_id);
   const c=D.channels.find(x=>x.id===t.channel_id);if(!c||!c.live)throw new ApiErr(503,'This platform isn’t connected yet, so the retry is held.');
   Object.assign(t,{status:'scheduled',scheduled_at:nowIso(),error_message:null,held_reason:null});recompute(D.posts.find(p=>p.id===t.post_id));save();setTimeout(workerTick,300)};
+}
+/* plan features: autopilot (auto-publish and 30-day planning) and client approval links come with Growth and Premium */
+{
+ const feat=k=>{const ws=cur.ws;if(!ws||ws.is_demo)return true;const l=planOf(ws).limits||{};return l[k]!==false};
+ const upsell=(what)=>new ApiErr(402,`${what} is part of the Growth and Premium plans. Upgrade in Settings → Plan to turn it on.`);
+ const _ub=api.updateBrand.bind(api);
+ api.updateBrand=function(id,d){if(d&&'autopilot_level' in d&&+d.autopilot_level>=2&&!feat('autopilot'))throw upsell('Autopilot publishing');return _ub(id,d)};
+ const _cal=A.calGen;
+ A.calGen=async t=>{if(!feat('autopilot'))return toast('Autopilot planning is on Growth and Premium','Upgrade in Settings → Plan, or write posts one at a time in Compose.','dan');return _cal(t)};
+ const _al=api.createApprovalLink.bind(api);
+ api.createApprovalLink=function(){if(!feat('client_links'))throw upsell('Client approval links');return _al(...arguments)};
+ const _card=autopilotCard;
+ autopilotCard=function(b){const html=_card(b);return feat('autopilot')?html:html.replace('<h2>Autopilot</h2>','<h2>Autopilot</h2><span class="pill" style="margin-left:8px">Growth and Premium</span>')+'<p class="tiny mut" style="margin-top:8px">On Starter, posts wait for your approval. Upgrade to let ClickSaver plan the month and publish on its own.</p>'};
 }
 /* ================= Boot ================= */
 load();
