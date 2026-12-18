@@ -4432,7 +4432,9 @@ if(typeof REMOTE!=='undefined'&&REMOTE){
    swapDlg(`${dlgHead('Enter your code',`We sent a sign-in code to ${h(email)}.`)}<form class="dlg-b" data-sub="otpLoginCode" novalidate><input type="hidden" name="email" value="${h(email)}"><div class="field"><label for="ol-c">Code from the email</label><input class="in au-code" id="ol-c" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456" autofocus></div><div class="row" style="justify-content:flex-end"><button type="button" class="btn" data-a="otpLogin">Use another email</button><button class="btn pri">Sign in</button></div></form>`)}
   catch(e){fieldErr(f,e.message)}finally{setBusy(b,false)}};
  SUB.otpLoginCode=async f=>{const b=f.querySelector('button.pri');const token=cleanCode(f.code.value);if(token.length<6)return fieldErr(f,'Enter the code from the email.');
-  setBusy(b,true,'Signing in...');try{const {error}=await sb.auth.verifyOtp({email:f.email.value,token,type:'email'});if(error)throw new ApiErr(400,badCode);while(dlgStack.length)closeDlg();await signedIn()}catch(e){fieldErr(f,e.message)}finally{setBusy(b,false)}};
+  setBusy(b,true,'Signing in...');try{let {error}=await sb.auth.verifyOtp({email:f.email.value,token,type:'email'});
+   if(error)({error}=await sb.auth.verifyOtp({email:f.email.value,token,type:'signup'}));/* not yet confirmed: Supabase sends the confirm-email code instead */
+   if(error)throw new ApiErr(400,badCode);while(dlgStack.length)closeDlg();await signedIn()}catch(e){fieldErr(f,e.message)}finally{setBusy(b,false)}};
 
  /* invitations: email the invite link to the invited person */
  const notify=async body=>{try{const {data,error}=await sb.functions.invoke('notify',{body});return !error&&!!(data&&data.sent)}catch(e){return false}};
