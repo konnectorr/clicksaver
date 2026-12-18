@@ -140,9 +140,18 @@ const FB_SCOPES = ['pages_show_list', 'pages_manage_posts', 'pages_read_engageme
 const IG_FB_SCOPES = ['instagram_basic', 'instagram_content_publish'];
 // Instagram goes through Facebook login unless the older Instagram-login keys are set
 const igViaFb = (deps: Deps) => !(deps.env('IG_APP_ID') && deps.env('IG_APP_SECRET'));
+export async function hmacHex(key: string, msg: string) {
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const s = new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(msg)));
+  return Array.from(s, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 async function fbCall(deps: Deps, method: string, path: string, token: string, params: Record<string, string> = {}) {
   const u = new URL(path.startsWith('http') ? path : `https://graph.facebook.com/${fbVersion(deps)}/${path}`);
-  const all = { ...params, access_token: token };
+  const all: Record<string, string> = { ...params, access_token: token };
+  // The Meta app requires appsecret_proof on every call made with a user or Page token
+  const secret = deps.env('FB_APP_SECRET');
+  if (token && secret && u.hostname === 'graph.facebook.com') all.appsecret_proof = await hmacHex(secret, token);
   const init: RequestInit = { method };
   if (method === 'GET') Object.entries(all).forEach(([k, v]) => u.searchParams.set(k, v)); else init.body = new URLSearchParams(all);
   const r = await deps.fetch(u.toString(), init);
