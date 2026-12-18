@@ -463,6 +463,30 @@ async function publish(deps: Deps, D: DB, userId: string, body: Record<string, u
   return json(200, { ok: true, media_id: out.id, permalink: out.permalink, ...(out.already ? { already: true } : {}) });
 }
 
+// edit the text of, or delete, a post ClickSaver published to a Facebook Page (Graph API)
+async function managePost(deps: Deps, D: DB, userId: string, body: Record<string, unknown>, mode: 'edit' | 'delete') {
+  const id = String(body.publish_id || '');
+  if (!UUID.test(id)) throw new Fail(400, 'Missing post.', 'bad_request');
+  const row = (await D.select('social_publishes', `id=eq.${id}&select=id,connection_id,platform,external_post_id,status`))[0];
+  if (!row || row.platform !== 'facebook_page' || !row.external_post_id) throw new Fail(404, 'That Facebook post can\'t be changed here.', 'bad_request');
+  if (row.status !== 'published') throw new Fail(409, 'Only published posts can be changed.', 'bad_request');
+  const c = await connectionFor(D, userId, row.connection_id, ['owner', 'admin', 'editor']);
+  if (c.status !== 'active') throw new Fail(409, 'Reconnect this Facebook account before changing posts.', 'reauth');
+  const token = await tokenFor(D, c);
+  const now = new Date(deps.now()).toISOString();
+  if (mode === 'delete') {
+    await fbCall(deps, 'DELETE', String(row.external_post_id), token);
+    await D.update('social_publishes', `id=eq.${id}`, { status: 'deleted', updated_at: now });
+    return json(200, { ok: true, deleted: true });
+  }
+  const caption = String(body.caption ?? '').trim();
+  if (!caption) throw new Fail(400, 'The post text can\'t be empty.', 'bad_request');
+  if (caption.length > MAXLEN.facebook_page) throw new Fail(400, `Facebook posts can be up to ${MAXLEN.facebook_page} characters.`, 'bad_request');
+  await fbCall(deps, 'POST', String(row.external_post_id), token, { message: caption });
+  await D.update('social_publishes', `id=eq.${id}`, { caption: caption.slice(0, 5000), updated_at: now });
+  return json(200, { ok: true, edited: true });
+}
+
 // publish to one connected account; used by the app (publish) and by the server schedule (tick)
 async function publishConn(deps: Deps, D: DB, c: Record<string, any>, userId: string | null, body: Record<string, unknown>): Promise<Out & { already?: boolean }> {
   const P = NAME[c.platform] || 'This platform';
@@ -740,6 +764,8 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
     switch (body.action) {
       case 'start': return await start(deps, D, user.id, body);
       case 'publish': return await publish(deps, D, user.id, body);
+      case 'edit': return await managePost(deps, D, user.id, body, 'edit');
+      case 'delete': return await managePost(deps, D, user.id, body, 'delete');
       case 'check': return await check(deps, D, user.id, body);
       case 'disconnect': return await disconnect(D, user.id, body);
       default: throw new Fail(400, 'Unknown action.', 'bad_request');
