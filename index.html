@@ -1270,6 +1270,96 @@ img.lp-art.paint{clip-path:inset(0 calc((1 - clamp(0,var(--t)*1.6,1))*100%) 0 0 
 @keyframes syncPulse{50%{opacity:.3}}
 @media (max-width:700px){#sync-pill{bottom:76px}}
 </style>
+<style>
+/* ---------- sign-in / sign-up v3 ---------- */
+.au{--milk:#F7F6FB;--ink:#23213A;--ink2:#5D5976;--ink3:#8B87A3;--line:#E3DFEF;--lilac:#C9B8F5;--plum:#6B4FD8;
+ min-height:100vh;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);background:#fff;color:var(--ink);
+ font-family:'Bricolage Grotesque',system-ui,sans-serif;font-optical-sizing:auto;color-scheme:light}
+.au a{color:inherit}
+.au-logo{display:inline-flex;align-items:center;gap:10px;font-weight:750;font-size:19px;letter-spacing:-.02em;text-decoration:none;color:var(--ink)}
+.au-logo .cs-logo{width:30px;height:30px}
+
+/* left: framed panel */
+.au-l{padding:14px;position:sticky;top:0;height:100vh}
+.au-frame{position:relative;height:100%;border-radius:28px;overflow:hidden;display:flex;flex-direction:column;gap:clamp(18px,3vh,30px);padding:clamp(28px,4vw,48px);
+ background:radial-gradient(55% 45% at 12% 8%,#E6DCFF 0,transparent 70%),radial-gradient(50% 45% at 95% 35%,#FFE2D4 0,transparent 70%),radial-gradient(60% 50% at 35% 100%,#D9F2E6 0,transparent 70%),#F3F0FB}
+.au-frame::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(35,33,58,.06);pointer-events:none}
+.au-copy h1{font-size:clamp(34px,3.4vw,52px);line-height:1;letter-spacing:-.035em;font-weight:760;max-width:13ch;margin:0}
+.au-copy p{margin:14px 0 0;font-size:17px;line-height:1.5;color:var(--ink2);max-width:40ch}
+.au-stage{flex:1;min-height:0;display:flex;flex-direction:column;gap:18px;justify-content:center}
+.au-week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:430px;padding:8px;border-radius:18px;background:rgba(255,255,255,.65);backdrop-filter:blur(8px);box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 8px 24px -16px rgba(66,46,140,.35)}
+.au-week span{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;border-radius:12px;font-size:12px;color:var(--ink3)}
+.au-week i{font-style:normal;font-weight:600}
+.au-week b{font-size:11px;font-weight:650;color:var(--ink2);display:flex;gap:3px}
+.au-week b::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--lilac);align-self:center}
+.au-week span.on{background:var(--ink);color:#fff}
+.au-week span.on b{color:#fff}.au-week span.on b::before{background:#B9F0D4}
+.au-fan{position:relative;height:clamp(250px,40vh,360px);max-width:520px}
+.au-card{position:absolute;top:0;margin:0;width:40%;background:#fff;border-radius:18px;padding:10px 10px 12px;box-shadow:0 30px 60px -30px rgba(50,34,110,.45),0 6px 16px -10px rgba(50,34,110,.25)}
+.au-card figcaption{display:flex;align-items:center;gap:8px;font-size:12px;margin:2px 2px 8px}
+.au-card figcaption b{font-weight:650}
+.au-card img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:11px;background:#EEE}
+.au-card.c0{left:0;top:8%;transform:rotate(-6deg);z-index:1}
+.au-card.c1{left:30%;top:0;z-index:3}
+.au-card.c2{left:60%;top:10%;transform:rotate(6deg);z-index:2}
+.au-st{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);white-space:nowrap;font-size:11.5px;font-weight:650;padding:6px 11px;border-radius:999px;box-shadow:0 6px 14px -8px rgba(35,33,58,.45);display:inline-flex;align-items:center;gap:6px}
+.au-st::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.au-st.ok{background:#E3F7EC;color:#1E7A4A}.au-st.sch{background:var(--ink);color:#fff}.au-st.done{background:#EEE9FF;color:#5A3FC4}
+.au-works{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2)}
+.au-works span{margin-right:4px}
+
+/* right: the form */
+.au-r{display:flex;flex-direction:column;min-height:100vh;padding:20px clamp(20px,5vw,64px)}
+.au-top{display:flex;align-items:center;min-height:40px}
+.au-top .au-logo.m{display:none}
+.au-back{margin-left:auto;display:inline-flex;align-items:center;gap:6px;border:0;background:none;font:inherit;font-size:14px;font-weight:550;color:var(--ink2);padding:8px 10px;border-radius:10px;cursor:pointer}
+.au-back:hover{background:var(--milk);color:var(--ink)}
+.au-form{width:min(400px,100%);margin:auto;padding:32px 0}
+.au-form h2{font-size:34px;line-height:1.05;letter-spacing:-.035em;font-weight:760;margin:0;color:var(--ink)}
+.au-sub{margin:10px 0 28px;color:var(--ink2);font-size:15.5px}
+.au-google{width:100%;height:48px;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:12px;border:1px solid var(--line);background:#fff;font:inherit;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.au-google:hover:not(:disabled){border-color:#CFC8E6;box-shadow:0 4px 14px -8px rgba(35,33,58,.3)}
+.au-google:disabled{opacity:.55;cursor:not-allowed}
+.au-or{display:flex;align-items:center;gap:12px;margin:22px 0;color:var(--ink3);font-size:13px}
+.au-or::before,.au-or::after{content:"";flex:1;height:1px;background:var(--line)}
+.au-f{display:flex;flex-direction:column;gap:16px}
+.au-fld{display:flex;flex-direction:column;gap:7px}
+.au-fld>span:first-child,.au-lr label{font-size:14px;font-weight:600;color:var(--ink)}
+.au-lr{display:flex;align-items:center;justify-content:space-between}
+.au-in{width:100%;height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#fff;font:inherit;font-size:15.5px;color:var(--ink);transition:border-color .15s,box-shadow .15s;box-sizing:border-box}
+.au-in::placeholder{color:#B4B0C6}
+.au-in:hover{border-color:#CFC8E6}
+.au-in:focus{outline:none;border-color:var(--plum);box-shadow:0 0 0 4px rgba(107,79,216,.14)}
+.au-pw{position:relative}
+.au-pw .au-in{padding-right:48px}
+.au-eye{position:absolute;right:6px;top:6px;width:36px;height:36px;border-radius:9px;border:0;background:none;color:var(--ink3);display:grid;place-items:center;cursor:pointer}
+.au-eye:hover,.au-eye.on{color:var(--ink);background:var(--milk)}
+.au-meter{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:2px}
+.au-meter i{height:4px;border-radius:4px;background:var(--line);transition:background .2s}
+.au-meter[data-s="1"] i:nth-child(-n+1){background:#F0A86B}
+.au-meter[data-s="2"] i:nth-child(-n+2){background:#E5C34F}
+.au-meter[data-s="3"] i{background:#3FB37A}
+.au-hint{font-size:12.5px;color:var(--ink3)}
+.au .agree{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.45;color:var(--ink2)}
+.au .agree input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--ink);flex:none}
+.au .agree a{text-decoration:underline;text-underline-offset:2px}
+.au-go{height:50px;margin-top:6px;border:0;border-radius:12px;background:var(--ink);color:#fff;font:inherit;font-size:15.5px;font-weight:650;cursor:pointer;box-shadow:0 12px 24px -14px rgba(35,33,58,.8);transition:transform .15s,background .15s}
+.au-go:hover:not(:disabled){background:#2F2C4D;transform:translateY(-1px)}
+.au-go:disabled{opacity:.7;cursor:progress}
+.au-go:focus-visible,.au-google:focus-visible,.au-back:focus-visible,.au-eye:focus-visible,.au-link:focus-visible{outline:3px solid var(--lilac);outline-offset:2px}
+.au-link{border:0;background:none;padding:0;font:inherit;font-size:14px;font-weight:600;color:var(--plum);cursor:pointer}
+.au-link:hover{text-decoration:underline;text-underline-offset:3px}
+.au-switch{margin:24px 0 0;text-align:center;font-size:14.5px;color:var(--ink2)}
+.au-f .err{margin:0;font-size:13.5px;color:#C2410C;background:#FFF4EC;border-radius:10px;padding:10px 12px}
+.au-f .err:empty{display:none}
+.au-note{display:flex;gap:8px;align-items:flex-start;margin:22px 0 0;padding:10px 12px;border-radius:10px;background:var(--milk);font-size:12.5px;color:var(--ink2)}
+.au-legal{display:flex;gap:18px;justify-content:center;font-size:12.5px;color:var(--ink3);margin:0;padding-top:12px}
+.au-legal a{text-decoration:none}.au-legal a:hover{color:var(--ink)}
+
+@media(max-width:1023px){.au{grid-template-columns:1fr}.au-l{display:none}.au-top .au-logo.m{display:inline-flex}.au-form{margin:24px auto auto}}
+@media(max-height:760px) and (min-width:1024px){.au-week{display:none}}
+@media(prefers-reduced-motion:reduce){.au-go,.au-google,.au-in{transition:none}.au-go:hover{transform:none}}
+</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>window.CLICKSAVER_CONFIG={supabaseUrl:'https://edszexhtytbklehuvpfl.supabase.co',supabaseKey:'sb_publishable_pSaLr2Y7nCjvkGo9Ub43Ow_s3bN9fPH'};</script>
 <script>
@@ -4253,6 +4343,52 @@ if(REMOTE){
   if(error||!data||!data.length||!D)return;D.plans=data.map(p=>({id:p.id,name:p.name,price:p.price==null?null:+p.price,currency:p.currency,interval:p.billing_interval,blurb:p.blurb,limits:p.limits}));
   if(!D.session||/^#?$|^#lp/.test(location.hash))render()}).catch(()=>{})}
 }
+
+/* ================= sign-in / sign-up, v3 =================
+   Left: a framed panel showing a real week of ClickSaver work. Right: a clean form, no floating card. */
+const AU_G=`<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
+const AU_EYE=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`;
+const AU_CARDS=[
+ {k:'skincare',who:'Skincare brand',p:'instagram',st:'Approved',c:'ok'},
+ {k:'restaurant',who:'Restaurant',p:'facebook_page',st:'Scheduled · Thu 9:00',c:'sch'},
+ {k:'streetwear',who:'Streetwear',p:'instagram',st:'Posted',c:'done'}];
+function auPanel(up){const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+ return `<aside class="au-l" aria-hidden="false"><div class="au-frame">
+ <a class="au-logo" href="#" aria-label="ClickSaver home">${csMark('cs-logo')}<span>clicksaver</span></a>
+ <div class="au-copy"><h1>${up?'Your socials, handled from tomorrow.':'Good to see you again.'}</h1>
+ <p>${up?'Tell us about your business. By morning your first week of posts is written, designed and waiting for your approval.':'Your calendar, drafts and results are right where you left them.'}</p></div>
+ <div class="au-stage" aria-hidden="true">
+  <div class="au-week">${days.map((d,i)=>`<span class="${i===3?'on':''}"><i>${d}</i><b>${[2,1,3,2,1,2,1][i]}</b></span>`).join('')}</div>
+  <div class="au-fan">${AU_CARDS.map((c,i)=>`<figure class="au-card c${i}"><figcaption>${platIcon(c.p,20)}<b>${h(c.who)}</b></figcaption><img src="${postSrc(c.k)}" alt="" decoding="async"><span class="au-st ${c.c}">${h(c.st)}</span></figure>`).join('')}</div>
+ </div>
+ <div class="au-works"><span>Posts to</span>${['instagram','facebook_page','linkedin_page','x'].map(p=>platIcon(p,24)).join('')}</div>
+ </div></aside>`}
+pageAuth=mode=>{const up=mode==='up';
+ const google=REMOTE?`<button type="button" class="au-google" data-a="google">${AU_G}<span>Continue with Google</span></button>`
+  :`<button type="button" class="au-google tip" disabled data-tip="Google sign-in works once the app is connected to Supabase.">${AU_G}<span>Continue with Google</span></button>`;
+ const pw=`<div class="au-pw"><input class="au-in" id="f-pw" name="password" type="password" autocomplete="${up?'new-password':'current-password'}" required minlength="8" placeholder="${up?'At least 8 characters':'Your password'}"><button type="button" class="au-eye" data-a="auPw" aria-label="Show password" aria-pressed="false">${AU_EYE}</button></div>`;
+ return `<div class="au">${auPanel(up)}
+ <main id="main" class="au-r"><div class="au-top"><a class="au-logo m" href="#" aria-label="ClickSaver home">${csMark('cs-logo')}<span>clicksaver</span></a><button class="au-back" data-nav="">${ic('arrowl',16)}<span>Back to home</span></button></div>
+ <div class="au-form fadein">
+ <h2>${up?'Create your account':'Sign in to ClickSaver'}</h2>
+ <p class="au-sub">${up?'14-day trial. No card is needed.':'Welcome back. Pick up where you left off.'}</p>
+ ${google}<div class="au-or"><span>or use your email</span></div>
+ <form class="au-f" data-sub="${up?'signup':'signin'}" novalidate>
+ ${up?`<label class="au-fld"><span>Full name</span><input class="au-in" id="f-name" name="name" autocomplete="name" required maxlength="80" placeholder="Jane Doe"></label>`:''}
+ <label class="au-fld"><span>Work email</span><input class="au-in" id="f-email" name="email" type="email" autocomplete="email" required placeholder="you@company.com"></label>
+ <div class="au-fld"><span class="au-lr"><label for="f-pw">Password</label>${up?'':'<button type="button" class="au-link" data-a="forgot">Forgot password?</button>'}</span>${pw}
+ ${up?'<div class="au-meter" aria-hidden="true"><i></i><i></i><i></i></div><span class="au-hint" id="au-hint">Use 8 or more characters. A mix of letters, numbers and symbols is stronger.</span>':''}</div>
+ ${up?legalCheck():''}
+ <button class="au-go" type="submit">${up?'Create account':'Sign in'}</button></form>
+ <p class="au-switch">${up?'Already have an account? <button class="au-link" data-nav="login">Sign in</button>':'New to ClickSaver? <button class="au-link" data-nav="signup">Create an account</button>'}</p>
+ ${REMOTE?'':`<p class="au-note">${ic('info',14)}<span>Preview build: accounts stay in this browser. The live site signs in with Supabase.</span></p>`}
+ </div>
+ <p class="au-legal"><a href="#terms">Terms</a><a href="#privacy">Privacy</a><span>© ${new Date().getFullYear()} ClickSaver</span></p></main></div>`};
+A.auPw=t=>{const i=t.parentElement.querySelector('input');const show=i.type==='password';i.type=show?'text':'password';t.setAttribute('aria-pressed',String(show));t.setAttribute('aria-label',show?'Hide password':'Show password');t.classList.toggle('on',show);i.focus()};
+document.addEventListener('input',e=>{const i=e.target;if(i.id!=='f-pw')return;const f=i.closest('form[data-sub="signup"]');if(!f)return;const v=i.value;
+ let s=0;if(v.length>=8)s++;if(v.length>=12||(/[a-z]/i.test(v)&&/\d/.test(v)))s++;if(v.length>=8&&/[^a-z0-9]/i.test(v)&&/\d/.test(v))s++;
+ const m=f.querySelector('.au-meter');if(m)m.dataset.s=v?String(Math.max(s,1)):'';const hn=f.querySelector('#au-hint');
+ if(hn)hn.textContent=!v?'Use 8 or more characters. A mix of letters, numbers and symbols is stronger.':v.length<8?`${8-v.length} more character${8-v.length===1?'':'s'} needed.`:['','Good enough to start.','Strong password.','Very strong password.'][s]});
 /* ================= Boot ================= */
 load();
 recomputeAll();
