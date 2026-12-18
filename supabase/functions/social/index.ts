@@ -463,6 +463,37 @@ async function publish(deps: Deps, D: DB, userId: string, body: Record<string, u
   return json(200, { ok: true, media_id: out.id, permalink: out.permalink, ...(out.already ? { already: true } : {}) });
 }
 
+// Meta sends a signed_request to these two URLs: "deauthorize" when a user removes the app, and "data-deletion" when a user asks for their data to be deleted.
+// The signature is checked with FB_APP_SECRET. Requests are logged for follow-up; see the notes in the PR.
+async function readSignedRequest(deps: Deps, sr: string): Promise<Record<string, any> | null> {
+  const secret = deps.env('FB_APP_SECRET');
+  const [encSig, payload] = sr.split('.');
+  if (!secret || !encSig || !payload) return null;
+  const b64 = (s: string) => {
+    const t = s.replace(/-/g, '+').replace(/_/g, '/');
+    return Uint8Array.from(atob(t + '='.repeat((4 - (t.length % 4)) % 4)), (c) => c.charCodeAt(0));
+  };
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
+  if (!(await crypto.subtle.verify('HMAC', key, b64(encSig), enc.encode(payload)))) return null;
+  try { return JSON.parse(new TextDecoder().decode(b64(payload))); } catch { return null; }
+}
+
+async function metaCallback(deps: Deps, path: string, raw: string) {
+  const sr = new URLSearchParams(raw).get('signed_request') || '';
+  const data = await readSignedRequest(deps, sr);
+  if (!data) return json(400, { error: { message: 'Invalid signed request.' } });
+  const userId = String(data.user_id || '');
+  if (/deauthorize/.test(path)) {
+    console.log(JSON.stringify({ event: 'meta_deauthorize', meta_user_id: userId, at: new Date(deps.now()).toISOString() }));
+    return json(200, {});
+  }
+  const code = crypto.randomUUID();
+  console.log(JSON.stringify({ event: 'meta_data_deletion', meta_user_id: userId, confirmation_code: code, at: new Date(deps.now()).toISOString() }));
+  const base = (deps.env('APP_URL') || 'https://www.clicksaver.org').split(',')[0].trim().replace(/\/$/, '');
+  return json(200, { url: `${base}/#data-deletion`, confirmation_code: code });
+}
+
 // edit the text of, or delete, a post ClickSaver published to a Facebook Page (Graph API)
 async function managePost(deps: Deps, D: DB, userId: string, body: Record<string, unknown>, mode: 'edit' | 'delete') {
   const id = String(body.publish_id || '');
@@ -749,6 +780,7 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
   const D = db(deps);
   const u = new URL(req.url);
   try {
+    if (req.method === 'POST' && /\/meta\/(deauthorize|data-deletion)\/?$/.test(u.pathname)) return await metaCallback(deps, u.pathname, await req.text());
     if (req.method === 'GET' && /\/callback\/instagram\/?$/.test(u.pathname)) return await callbackInstagram(deps, D, u.searchParams);
     if (req.method === 'GET' && /\/callback\/facebook\/?$/.test(u.pathname)) return await callbackFacebook(deps, D, u.searchParams);
     if (req.method === 'GET' && /\/callback\/linkedin\/?$/.test(u.pathname)) return await callbackLinkedIn(deps, D, u.searchParams);
