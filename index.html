@@ -1356,6 +1356,10 @@ img.lp-art.paint{clip-path:inset(0 calc((1 - clamp(0,var(--t)*1.6,1))*100%) 0 0 
 .au-legal{display:flex;gap:18px;justify-content:center;font-size:12.5px;color:var(--ink3);margin:0;padding-top:12px}
 .au-legal a{text-decoration:none}.au-legal a:hover{color:var(--ink)}
 
+.au-codebtn{width:100%;height:46px;margin-top:12px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:14.5px;font-weight:600;color:var(--ink);cursor:pointer}
+.au-codebtn:hover{border-color:#CFC8E6;background:var(--milk)}
+.au-code{font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:20px;letter-spacing:6px}
+.au-solo{grid-template-columns:1fr}.au-solo .au-top .au-logo.m{display:inline-flex}.au-solo .au-back{margin-left:auto}
 @media(max-width:1023px){.au{grid-template-columns:1fr}.au-l{display:none}.au-top .au-logo.m{display:inline-flex}.au-form{margin:24px auto auto}}
 @media(max-height:860px) and (min-width:1024px){.au-week{display:none}}
 @media(prefers-reduced-motion:reduce){.au-go,.au-google,.au-in{transition:none}.au-go:hover{transform:none}}
@@ -4380,6 +4384,7 @@ pageAuth=mode=>{const up=mode==='up';
  ${up?'<div class="au-meter" aria-hidden="true"><i></i><i></i><i></i></div><span class="au-hint" id="au-hint">Use 8 or more characters. A mix of letters, numbers and symbols is stronger.</span>':''}</div>
  ${up?legalCheck():''}
  <button class="au-go" type="submit">${up?'Create account':'Sign in'}</button></form>
+ ${!up&&REMOTE?'<button type="button" class="au-codebtn" data-a="otpLogin">Email me a sign-in code instead</button>':''}
  <p class="au-switch">${up?'Already have an account? <button class="au-link" data-nav="login">Sign in</button>':'New to ClickSaver? <button class="au-link" data-nav="signup">Create an account</button>'}</p>
  ${REMOTE?'':`<p class="au-note">${ic('info',14)}<span>Preview build: accounts stay in this browser. The live site signs in with Supabase.</span></p>`}
  </div>
@@ -4389,6 +4394,54 @@ document.addEventListener('input',e=>{const i=e.target;if(i.id!=='f-pw')return;c
  let s=0;if(v.length>=8)s++;if(v.length>=12||(/[a-z]/i.test(v)&&/\d/.test(v)))s++;if(v.length>=8&&/[^a-z0-9]/i.test(v)&&/\d/.test(v))s++;
  const m=f.querySelector('.au-meter');if(m)m.dataset.s=v?String(Math.max(s,1)):'';const hn=f.querySelector('#au-hint');
  if(hn)hn.textContent=!v?'Use 8 or more characters. A mix of letters, numbers and symbols is stronger.':v.length<8?`${8-v.length} more character${8-v.length===1?'':'s'} needed.`:['','Good enough to start.','Strong password.','Very strong password.'][s]});
+
+/* ================= email codes + invitation emails (live app) =================
+   Every Supabase email now carries a one-time code as well as a link, so people can finish on another device. */
+if(typeof REMOTE!=='undefined'&&REMOTE){
+ const codeField=(label='Code from the email')=>`<label class="au-fld"><span>${label}</span><input class="au-in au-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" minlength="6" maxlength="10" placeholder="123456" required></label>`;
+ const cleanCode=v=>String(v||'').replace(/\D/g,'');
+ const badCode='That code isn’t right or has expired. Use the code from the newest email, or ask for a new one.';
+ const swapDlg=html=>{while(dlgStack.length)closeDlg();openDlg(html)};
+ const signedIn=async()=>{UI.reset();UI.checkEmail=null;await Remote.load();render()};
+
+ /* sign-up: confirm with the code instead of the link */
+ pageCheckEmail=email=>`<div class="au au-solo"><main id="main" class="au-r"><div class="au-top"><a class="au-logo m" href="#" aria-label="ClickSaver home">${csMark('cs-logo')}<span>clicksaver</span></a><button class="au-back" data-a="backToLogin">${ic('arrowl',16)}<span>Use a different email</span></button></div>
+ <div class="au-form fadein"><h2>Check your inbox</h2><p class="au-sub">We sent an email to <b style="color:var(--ink)">${h(email)}</b>. Click the link in it, or enter the code here.</p>
+ <form class="au-f" data-sub="otpSignup" novalidate><input type="hidden" name="email" value="${h(email)}">${codeField()}<button class="au-go" type="submit">Confirm email</button></form>
+ <p class="au-switch">Nothing there? Check spam, or <button class="au-link" data-a="resendConfirm" data-e="${h(email)}">send it again</button>.</p></div>
+ <p class="au-legal"><a href="#terms">Terms</a><a href="#privacy">Privacy</a><span>© ${new Date().getFullYear()} ClickSaver</span></p></main></div>`;
+ SUB.otpSignup=async f=>{const b=f.querySelector('[type=submit]');const token=cleanCode(f.code.value);if(token.length<6)return fieldErr(f,'Enter the code from the email.');
+  setBusy(b,true,'Confirming...');try{let {error}=await sb.auth.verifyOtp({email:f.email.value,token,type:'signup'});
+   if(error)({error}=await sb.auth.verifyOtp({email:f.email.value,token,type:'email'}));
+   if(error)throw new ApiErr(400,badCode);toast('Email confirmed','Welcome to ClickSaver.');await signedIn()}catch(e){fieldErr(f,e.message)}finally{setBusy(b,false)}};
+
+ /* forgot password: email → code (or link) → new password */
+ A.forgot=()=>{swapDlg(`${dlgHead('Reset your password','We’ll email you a code and a link. Use either one.')}<form class="dlg-b" data-sub="forgot" novalidate><div class="field"><label for="fp-e">Email</label><input class="in" id="fp-e" name="email" type="email" autocomplete="email" value="${h($('#f-email')?.value||'')}" autofocus></div><div class="row" style="justify-content:flex-end"><button type="button" class="btn" data-a="closeDlg">Cancel</button><button class="btn pri">Send code</button></div></form>`)};
+ SUB.forgot=async f=>{const b=f.querySelector('button.pri');try{const email=V.email(f.email.value);setBusy(b,true,'Sending...');const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:appUrl()});if(error)throw new ApiErr(400,error.message);
+  swapDlg(`${dlgHead('Enter your code',`If ${h(email)} has a ClickSaver account, a code is on its way. You can also click the link in the email.`)}<form class="dlg-b" data-sub="forgotCode" novalidate><input type="hidden" name="email" value="${h(email)}"><div class="field"><label for="fp-c">Code from the email</label><input class="in au-code" id="fp-c" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456" autofocus></div><div class="row" style="justify-content:flex-end"><button type="button" class="btn" data-a="closeDlg">Cancel</button><button class="btn pri">Continue</button></div></form>`)}
+  catch(e){fieldErr(f,e.message)}finally{setBusy(b,false)}};
+ SUB.forgotCode=async f=>{const b=f.querySelector('button.pri');const token=cleanCode(f.code.value);if(token.length<6)return fieldErr(f,'Enter the code from the email.');
+  setBusy(b,true,'Checking...');try{const {error}=await sb.auth.verifyOtp({email:f.email.value,token,type:'recovery'});if(error)throw new ApiErr(400,badCode);
+   while(dlgStack.length)closeDlg();UI.recovery=true;await Remote.load();location.hash='reset-password';render()}catch(e){fieldErr(f,e.message)}finally{setBusy(b,false)}};
+
+ /* sign in with an emailed code instead of a password */
+ A.otpLogin=()=>{swapDlg(`${dlgHead('Sign in with a code','We’ll email you a one-time code. No password needed.')}<form class="dlg-b" data-sub="otpLoginSend" novalidate><div class="field"><label for="ol-e">Email</label><input class="in" id="ol-e" name="email" type="email" autocomplete="email" value="${h($('#f-email')?.value||'')}" autofocus></div><div class="row" style="justify-content:flex-end"><button type="button" class="btn" data-a="closeDlg">Cancel</button><button class="btn pri">Email me a code</button></div></form>`)};
+ SUB.otpLoginSend=async f=>{const b=f.querySelector('button.pri');try{const email=V.email(f.email.value);setBusy(b,true,'Sending...');
+   const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:appUrl()}});
+   if(error)throw new ApiErr(400,/signups? not allowed|not found|user/i.test(error.message)?'No ClickSaver account uses that email. Create an account instead.':/rate|seconds/i.test(error.message)?'Please wait a minute before asking for another code.':error.message);
+   swapDlg(`${dlgHead('Enter your code',`We sent a sign-in code to ${h(email)}.`)}<form class="dlg-b" data-sub="otpLoginCode" novalidate><input type="hidden" name="email" value="${h(email)}"><div class="field"><label for="ol-c">Code from the email</label><input class="in au-code" id="ol-c" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456" autofocus></div><div class="row" style="justify-content:flex-end"><button type="button" class="btn" data-a="otpLogin">Use another email</button><button class="btn pri">Sign in</button></div></form>`)}
+  catch(e){fieldErr(f,e.message)}finally{setBusy(b,false)}};
+ SUB.otpLoginCode=async f=>{const b=f.querySelector('button.pri');const token=cleanCode(f.code.value);if(token.length<6)return fieldErr(f,'Enter the code from the email.');
+  setBusy(b,true,'Signing in...');try{const {error}=await sb.auth.verifyOtp({email:f.email.value,token,type:'email'});if(error)throw new ApiErr(400,badCode);while(dlgStack.length)closeDlg();await signedIn()}catch(e){fieldErr(f,e.message)}finally{setBusy(b,false)}};
+
+ /* invitations: email the invite link to the invited person */
+ const notify=async body=>{try{const {data,error}=await sb.functions.invoke('notify',{body});return !error&&!!(data&&data.sent)}catch(e){return false}};
+ const tokOf=link=>String(link||'').split('#invite-')[1]||'';
+ {const ci=api.createInvitation;api.createInvitation=async function(a){const r=await ci.call(this,a);const id=r.inv&&r.inv.id;
+   if(id&&await notify({type:'invite',invitation_id:id,token:tokOf(r.link)}))r.delivery='sent';return r}}
+ {const ri=api.resendInvitation;api.resendInvitation=async function(id){const r=await ri.call(this,id);
+   if(await notify({type:'invite',invitation_id:id,token:tokOf(r.link)}))r.delivery='sent';return r}}
+}
 /* ================= Boot ================= */
 load();
 recomputeAll();
