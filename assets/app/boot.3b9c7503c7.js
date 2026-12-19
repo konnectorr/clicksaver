@@ -1,0 +1,1 @@
+window.CLICKSAVER_CONFIG={"supabaseUrl": "https://edszexhtytbklehuvpfl.supabase.co", "supabaseKey": "sb_publishable_pSaLr2Y7nCjvkGo9Ub43Ow_s3bN9fPH"};try{var t=localStorage.getItem('cs-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}
