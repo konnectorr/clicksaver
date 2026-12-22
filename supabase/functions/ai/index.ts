@@ -7,6 +7,7 @@
 //   AI_MODEL_QUICK / AI_MODEL_DEFAULT / AI_MODEL_COMPLEX   optional model overrides
 //   OPENAI_API_KEY      required for "Create image with AI" (Instagram images)
 //   OPENAI_IMAGE_MODEL  optional, default gpt-image-2.6-flare
+//   OPENAI_IMAGE_QUALITY optional, low | medium | high (default high: sharper text on images)
 // Supabase provides SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY automatically.
 // Deploy with "Verify JWT" turned OFF: this function checks the user's sign-in itself.
 
@@ -28,6 +29,23 @@ const IMAGE_BUCKET = 'post-images';
 // USD per million tokens (text input, image output) for OpenAI image models, December 2026
 const IMAGE_PRICES: Record<string, [number, number]> = { 'gpt-image-2.6': [5, 30], 'gpt-image-2.5': [5, 30] };
 const IMAGE_SIZES: Record<string, string> = { portrait: '1088x1360', square: '1024x1024' }; // 4:5 and 1:1 for Instagram
+// What the images that travel furthest on Instagram have in common (from 2026 platform guides by Later, SocialPilot,
+// Metricool and others): the first glance must interrupt the scroll, the hook is a bold short headline readable on a
+// phone, one focal point, high contrast, and a reason to save or send it.
+export const VIRAL_PLAYBOOK = [
+  'Formats that consistently stop the scroll (pick the one that fits the post):',
+  '1. Hook poster: one huge bold headline of 2-7 words filling most of the frame on a strong solid or textured colour, optional small supporting line. Works for opinions, tips and announcements.',
+  '2. Contrarian card: "Stop ___" or an unpopular opinion in giant type, with one small visual element that makes it feel designed, not typed.',
+  '3. List promise cover: a big number plus a specific promise ("5 ___ that ___"), carousel-cover style, so people want to swipe or save.',
+  '4. Candid editorial photo: a real-looking, phone-camera moment with a person showing genuine emotion or a hands-on detail of the work, natural light, slight grain, never glossy stock; a short headline overlaid in a clean band.',
+  '5. Before / after or this vs that split: two halves with clear labels, instantly readable.',
+  '6. Relatable POV: an expressive, slightly funny real-life scene with a "POV:" or "When ___" caption in bold type, the kind people tag friends in.',
+  '7. Stat or shock number: one oversized number or percentage with a 3-6 word explanation (only facts given in the brief or caption, never invented).',
+  '8. Pattern-interrupt object: the business\'s real subject shown in an unexpected scale, place or material (surreal but simple), one clean headline.',
+  'Always: one focal point; strong contrast between text and background; text large enough to read at thumbnail size; real textures and imperfections instead of plastic AI gloss; colours that pop against a white or dark feed.',
+  'Never: generic stock clichés (blank phones on empty backgrounds, lightbulbs, rockets, handshakes, floating 3D icons, people pointing at laptops), tiny or long text, more than two typefaces, cluttered collages, vague motivational slogans like "Ready to launch" or "Dream big".',
+].join('\n');
+
 export const IMAGE_STYLES: Record<string, string> = {
   minimal: 'Minimal: clean composition, generous empty space, one clear subject, a restrained palette of one or two colours, simple modern sans-serif type if any text.',
   playful: 'Funky and playful: bold saturated colours, playful shapes and stickers, energetic composition, fun chunky typography, a sense of humour.',
@@ -58,6 +76,7 @@ export const SYSTEM_BASE = [
   'Respect each platform\'s character limits and conventions exactly when they are given.',
   'Never write content that is unlawful, hateful, harassing, sexual, deceptive or that impersonates someone. If asked, reply briefly that ClickSaver can\'t write that.',
   'Follow the output format the request asks for exactly, with no preface or explanation unless asked.',
+  'Write posts the way posts that travel far are written: the first line is the hook and must stop the scroll on its own (a specific promise, a number, a contrarian take, a relatable moment or a curiosity gap, in under 12 words, never a greeting or "Did you know"); one idea per post; short lines with white space; concrete details over adjectives; give people a reason to save it or send it to a friend; end with one clear call to action or a question people will want to answer. No walls of hashtags (3 to 5 relevant ones at most, only where the platform uses them) and no corporate filler.',
 ].join('\n');
 
 export function priceOf(model: string, inTok: number, outTok: number) {
@@ -117,6 +136,11 @@ function db(deps: Deps) {
     async upload(bucket: string, path: string, bytes: Uint8Array, type: string) {
       await call(`/storage/v1/object/${bucket}/${path}`, { method: 'POST', body: bytes, headers: { 'Content-Type': type, 'x-upsert': 'false' } });
     },
+    async download(bucket: string, path: string) {
+      const r = await deps.fetch(`${url}/storage/v1/object/${bucket}/${path}`, { headers });
+      if (!r.ok) return null;
+      return { bytes: new Uint8Array(await r.arrayBuffer()), type: (r.headers.get('content-type') || '').split(';')[0].trim() };
+    },
     async sign(bucket: string, path: string, seconds: number) {
       const r = await call(`/storage/v1/object/sign/${bucket}/${path}`, { method: 'POST', body: JSON.stringify({ expiresIn: seconds }) });
       const d = await r.json();
@@ -164,6 +188,34 @@ async function claude(deps: Deps, model: string, system: string, messages: unkno
 }
 
 // ---------------------------------------------------------------- images: Claude writes the prompt, OpenAI draws it
+function bytesToB64(bytes: Uint8Array) {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+// Reference posts: images in the brand's media library tagged "reference" (or viral / inspo / inspiration).
+// Claude studies them before designing; they are never sent to the image model, so nothing is copied.
+const REF_TAGS = new Set(['reference', 'references', 'viral', 'inspo', 'inspiration']);
+const REF_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
+async function referenceImages(D: ReturnType<typeof db>, wsId: string, brandId: string | null) {
+  if (!brandId) return [];
+  const rows = await D.select('content_items', `kind=eq.media&brand_id=eq.${brandId}&select=id,data&order=updated_at.desc&limit=60`).catch(() => []);
+  const picks = (rows as { id: string; data: Record<string, any> }[])
+    .filter((r) => Array.isArray(r.data?.tags) && r.data.tags.some((t: unknown) => REF_TAGS.has(String(t).trim().toLowerCase())))
+    .filter((r) => REF_TYPES.has(String(r.data?.mime_type || '')))
+    .slice(0, 3);
+  const out: { media_type: string; data: string }[] = [];
+  for (const r of picks) {
+    const obj = String(r.data.object_path || ('o-' + r.id));
+    if (!/^[a-z0-9-]+$/i.test(obj)) continue;
+    const f = await D.download(IMAGE_BUCKET, `${wsId}/${brandId}/media/${obj}`).catch(() => null);
+    if (!f || f.bytes.length > 3_500_000) continue;
+    const type = REF_TYPES.has(f.type) ? f.type : String(r.data.mime_type);
+    out.push({ media_type: type, data: bytesToB64(f.bytes) });
+  }
+  return out;
+}
+
 function b64ToBytes(b64: string) {
   const bin = atob(b64); const out = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
@@ -176,7 +228,7 @@ async function openaiImage(deps: Deps, model: string, prompt: string, size: stri
   const send = (sz: string) => deps.fetch('https://api.openai.com/v1/images/generations', {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model, prompt, size: sz, quality: 'medium', output_format: 'jpeg', output_compression: 90, moderation: 'auto', n: 1 }),
+    body: JSON.stringify({ model, prompt, size: sz, quality: deps.env('OPENAI_IMAGE_QUALITY') || 'high', output_format: 'jpeg', output_compression: 90, moderation: 'auto', n: 1 }),
   });
   let r = await send(size), used = size;
   if (r.status === 400 && size !== '1024x1024') {
@@ -222,20 +274,27 @@ async function makeImage(deps: Deps, D: ReturnType<typeof db>, body: Record<stri
   let prompt = typeof body.image_prompt === 'string' ? body.image_prompt.trim().slice(0, 4000) : '';
   let alt = '';
   if (!prompt) {
-    // Claude writes the image prompt from the brand brief, the chosen style and the post
+    // Claude acts as the creative director: picks a proven scroll-stopping format, writes the hook, then the prompt
     const ask = [
-      'Write a prompt for an AI image generator to create the image for an Instagram post.',
-      `Visual style: ${IMAGE_STYLES[style]}`,
-      `Format: ${shape === 'square' ? 'square 1:1' : 'portrait 4:5'} Instagram feed image.`,
-      body.prompt ? `The post caption:\n${String(body.prompt).slice(0, 3000)}` : 'There is no caption yet: choose a strong idea for this business from the brand brief.',
+      'You are the creative director of a social media studio whose posts regularly go viral. Design the image for one Instagram feed post.',
+      `The brand's chosen look (use it for palette, type and mood, never as an excuse to be bland): ${IMAGE_STYLES[style]}`,
+      `Format: ${shape === 'square' ? 'square 1:1' : 'portrait 4:5'} Instagram feed image, viewed first as a small thumbnail on a phone.`,
+      body.prompt ? `The post caption:\n${String(body.prompt).slice(0, 3000)}` : 'There is no caption yet: choose the strongest idea for this business from the brand brief.',
       body.note ? `The user asked for: ${String(body.note).slice(0, 500)}` : '',
-      'Rules: describe the scene, subject, composition, colours, lighting and mood precisely. If the image needs words on it, give the exact words in quotes, at most 8 words. No logos or trademarks of other companies, no real or famous people, no copyrighted characters, nothing that misrepresents the business\'s real products or prices.',
-      'Return JSON: {"prompt": the full image prompt (60-150 words), "alt_text": a one-sentence description of the image for screen readers}.',
+      VIRAL_PLAYBOOK,
+      'Process: think of 3 different concepts, each using a different format from the playbook. Score each from 1 to 10 on (a) would a stranger stop scrolling at thumbnail size, (b) would someone send it to a friend or save it, (c) is it instantly clear and right for this business. Pick the highest total and write its prompt.',
+      'Prompt rules: name the format; describe the single focal subject, the composition and where everything sits, camera and lens or illustration technique, lighting, colours (2-3 plus neutrals) and mood precisely. If the image has words, give the exact words in quotes (the hook, 2 to 7 words, plus at most one short supporting line), say they are huge, bold, high-contrast and spelled exactly, and keep them inside the central 80% of the frame. No logos or trademarks of other companies, no real or famous people, no copyrighted characters, nothing that misrepresents the business\'s real products or prices.',
+      'Return JSON: {"concepts": [{"format": string, "hook": string, "score": number}], "prompt": the full image prompt for the winning concept (90-180 words), "alt_text": a one-sentence description of the image for screen readers}.',
     ].filter(Boolean).join('\n\n');
     const model = deps.env('AI_MODEL_DEFAULT') || MODELS.default;
     const sys = system + '\n\nReturn only valid JSON. No markdown fences, no text before or after the JSON.';
     const tc = deps.now();
-    const res = await claude(deps, model, sys, [{ role: 'user', content: ask }], 1024);
+    const refs = await referenceImages(D, wsId, brandId);
+    const content = refs.length
+      ? [...refs.map((r) => ({ type: 'image', source: { type: 'base64', media_type: r.media_type, data: r.data } })),
+         { type: 'text', text: `The ${refs.length === 1 ? 'image above is a reference post' : `${refs.length} images above are reference posts`} the brand picked because they perform well. Study what makes them stop the scroll (format, hook style, type size and weight, colour contrast, composition, photo style, energy) and design this business's image in that spirit. Never copy their words, people, logos, products or exact layout.\n\n` + ask }]
+      : ask;
+    const res = await claude(deps, model, sys, [{ role: 'user', content }], 2048);
     let out: { prompt?: string; alt_text?: string };
     try { out = extractJson(res.text); } catch { throw new Fail(502, 'The AI couldn\'t write an image prompt. Try again.', 'bad_output'); }
     prompt = String(out.prompt || '').trim(); alt = String(out.alt_text || '').trim().slice(0, 300);
